@@ -232,7 +232,8 @@
       "addressShort": "Adresse (hôtel, rue, ville)",
       "from": "Départ",
       "to": "Destination",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "country": "Pays"
     },
     "hints": {
       "address": "Hôtel, rue, numéro, ville : le chauffeur vous y retrouve."
