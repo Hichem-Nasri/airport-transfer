@@ -457,8 +457,8 @@
   },
   "pack": {
     "nav": "Travel pack",
-    "title": "France – Tunisia travel pack",
-    "subtitle": "Book your round trip in one go: pick-up at home in France, meet and greet on arrival in Tunisia, then the way back. One price per trip, one clear total.",
+    "title": "Travel pack",
+    "subtitle": "Book several trips at once, outbound only or with the return. One price per trip, one clear total.",
     "leg": "Trip {{n}}",
     "addLeg": "Add a trip",
     "removeLeg": "Remove this trip",
@@ -467,12 +467,12 @@
     "confirm": "Book the pack",
     "incomplete": "Fill in every field of each trip.",
     "done": "Pack booked. References:",
-    "cta": "France – Tunisia travel pack",
+    "cta": "Travel pack",
     "legs": {
-      "1": "Outbound · departure (France)",
-      "2": "Outbound · arrival (Tunisia)",
-      "3": "Return · departure (Tunisia)",
-      "4": "Return · arrival (France)"
+      "1": "Outbound · trip 1",
+      "2": "Outbound · trip 2",
+      "3": "Return · trip 1",
+      "4": "Return · trip 2"
     },
     "flightRequired": "Enter the return flight number for each return trip."
   }

@@ -457,8 +457,8 @@
   },
   "pack": {
     "nav": "Pack voyage",
-    "title": "Pack voyage France – Tunisie",
-    "subtitle": "Réservez votre aller-retour en une fois : départ de chez vous en France, accueil à l’arrivée en Tunisie, puis le retour. Un prix par trajet, un total clair.",
+    "title": "Pack voyage",
+    "subtitle": "Réservez plusieurs trajets en une fois, à l’aller seulement ou avec le retour. Un prix par trajet, un total clair.",
     "leg": "Trajet {{n}}",
     "addLeg": "Ajouter un trajet",
     "removeLeg": "Retirer ce trajet",
@@ -467,12 +467,12 @@
     "confirm": "Réserver le pack",
     "incomplete": "Complétez tous les champs de chaque trajet.",
     "done": "Pack réservé. Références :",
-    "cta": "Pack voyage France – Tunisie",
+    "cta": "Pack voyage",
     "legs": {
-      "1": "Aller · départ (France)",
-      "2": "Aller · arrivée (Tunisie)",
-      "3": "Retour · départ (Tunisie)",
-      "4": "Retour · arrivée (France)"
+      "1": "Aller · trajet 1",
+      "2": "Aller · trajet 2",
+      "3": "Retour · trajet 1",
+      "4": "Retour · trajet 2"
     },
     "flightRequired": "Indiquez le numéro de vol du retour pour chaque trajet de retour."
   }
