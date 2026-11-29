@@ -206,8 +206,8 @@
     },
     "directionLabel": "Sens du trajet",
     "direction": {
-      "AIRPORT_TO_ADDRESS": "Aéroport → adresse",
-      "ADDRESS_TO_AIRPORT": "Adresse → aéroport"
+      "AIRPORT_TO_ADDRESS": "Transfert depuis l’aéroport",
+      "ADDRESS_TO_AIRPORT": "Transfert vers l’aéroport"
     },
     "roundTrip": "Retour",
     "choose": "Choisir…",

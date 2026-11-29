@@ -206,8 +206,8 @@
     },
     "directionLabel": "Trip direction",
     "direction": {
-      "AIRPORT_TO_ADDRESS": "Airport → address",
-      "ADDRESS_TO_AIRPORT": "Address → airport"
+      "AIRPORT_TO_ADDRESS": "From the airport",
+      "ADDRESS_TO_AIRPORT": "To the airport"
     },
     "roundTrip": "Return",
     "choose": "Choose…",

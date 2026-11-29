@@ -206,8 +206,8 @@
     },
     "directionLabel": "اتجاه الرحلة",
     "direction": {
-      "AIRPORT_TO_ADDRESS": "المطار ← العنوان",
-      "ADDRESS_TO_AIRPORT": "العنوان ← المطار"
+      "AIRPORT_TO_ADDRESS": "من المطار",
+      "ADDRESS_TO_AIRPORT": "إلى المطار"
     },
     "roundTrip": "عودة",
     "choose": "اختر…",

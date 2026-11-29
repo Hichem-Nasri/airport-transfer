@@ -73,28 +73,16 @@ type LegGroup = FormGroup<{
               <fieldset [formGroupName]="i" class="space-y-4 rounded-2xl border border-brand-line bg-white p-4">
                 <legend class="px-2 font-extrabold">{{ 'pack.legs.' + (i + 1) | translate }}</legend>
 
-                <div role="group" [attr.aria-label]="'booking.directionLabel' | translate" class="grid grid-cols-2 gap-2">
-                  @for (d of directions; track d) {
-                    <button type="button" class="min-h-11 rounded-xl border border-brand-line px-3 text-sm font-semibold"
-                            [class.bg-brand]="leg.controls.direction.value === d"
-                            [class.text-white]="leg.controls.direction.value === d"
-                            [attr.aria-pressed]="leg.controls.direction.value === d"
-                            (click)="leg.controls.direction.setValue(d)">
-                      {{ 'booking.direction.' + d | translate }}
-                    </button>
-                  }
-                </div>
-
+                @if (leg.controls.direction.value === 'AIRPORT_TO_ADDRESS') {
                 <div>
-                  <app-airport-picker [inputId]="'airport-' + i" [airports]="airports()"
+                  <app-airport-picker [inputId]="'airport-' + i" label="booking.fields.from" [airports]="airports()"
                                       [airportId]="leg.controls.airportId.value"
                                       (airportIdChange)="leg.controls.airportId.setValue($event); airportChanged(leg)"
                                       [terminal]="leg.controls.terminal.value"
                                       (terminalChange)="leg.controls.terminal.setValue($event)" />
                 </div>
-
                 <div>
-                  <label class="field-label" [for]="'area-' + i">{{ 'booking.fields.destination' | translate }}</label>
+                  <label class="field-label" [for]="'area-' + i">{{ 'booking.fields.to' | translate }}</label>
                   <select [id]="'area-' + i" class="field-input" formControlName="areaId">
                     <option [ngValue]="null" disabled>{{ 'booking.choose' | translate }}</option>
                     @for (a of areasFor(leg); track a.id) {
@@ -102,6 +90,24 @@ type LegGroup = FormGroup<{
                     }
                   </select>
                 </div>
+                } @else {
+                <div>
+                  <label class="field-label" [for]="'area-' + i">{{ 'booking.fields.from' | translate }}</label>
+                  <select [id]="'area-' + i" class="field-input" formControlName="areaId">
+                    <option [ngValue]="null" disabled>{{ 'booking.choose' | translate }}</option>
+                    @for (a of areasFor(leg); track a.id) {
+                      <option [ngValue]="a.id">{{ a.label }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <app-airport-picker [inputId]="'airport-' + i" label="booking.fields.to" [airports]="airports()"
+                                      [airportId]="leg.controls.airportId.value"
+                                      (airportIdChange)="leg.controls.airportId.setValue($event); airportChanged(leg)"
+                                      [terminal]="leg.controls.terminal.value"
+                                      (terminalChange)="leg.controls.terminal.setValue($event)" />
+                </div>
+                }
 
                 <div>
                   <label class="field-label" [for]="'address-' + i">{{ 'booking.fields.address' | translate }}</label>
@@ -181,7 +187,6 @@ export class PackComponent {
 
   readonly roundTrip = signal(true);
   readonly legCount = computed(() => (this.roundTrip() ? 4 : 2));
-  readonly directions: Direction[] = ['AIRPORT_TO_ADDRESS', 'ADDRESS_TO_AIRPORT'];
   readonly today = todayIn('Europe/Paris');
   readonly airports = toSignal(this.catalog.airports(), { initialValue: [] as Airport[] });
   private readonly zones = toSignal(this.catalog.zones(), { initialValue: [] as ZoneWithAreas[] });
@@ -265,7 +270,10 @@ export class PackComponent {
   }
 
   airportChanged(leg: LegGroup): void {
-    leg.controls.areaId.setValue(null);
+    const areaId = leg.controls.areaId.value;
+    if (areaId !== null && !this.areasFor(leg).some((x) => x.id === areaId)) {
+      leg.controls.areaId.setValue(null);
+    }
   }
 
   setRoundTrip(value: boolean): void {
