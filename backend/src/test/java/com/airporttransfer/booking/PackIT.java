@@ -68,6 +68,7 @@ class PackIT extends AbstractIT {
         n.put("direction", direction);
         n.put("zoneId", zone);
         n.put("address", "1 Rue Test");
+        n.put("flightNumber", "TU714");
         n.put("pickupAt", Instant.now().plus(daysAhead, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS).toString());
         n.put("passengers", 2);
         n.put("luggageCount", 1);

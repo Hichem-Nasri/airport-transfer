@@ -27,7 +27,7 @@ public final class BookingDtos {
         @NotNull TripDirection direction,
         @NotNull Long zoneId,
         @NotBlank @Size(max = 500) String address,
-        @Pattern(regexp = "^$|^[A-Za-z0-9 ]{2,10}$") String flightNumber,
+        @NotBlank @Pattern(regexp = "^[A-Za-z0-9 ]{2,10}$") String flightNumber,
         @NotNull Instant pickupAt,
         @NotNull @Min(1) @Max(100) Integer passengers,
         @Min(0) @Max(100) Integer luggageCount,
@@ -46,7 +46,7 @@ public final class BookingDtos {
         @NotNull TripDirection direction,
         @NotNull Long zoneId,
         @NotBlank @Size(max = 500) String address,
-        @Pattern(regexp = "^$|^[A-Za-z0-9 ]{2,10}$") String flightNumber,
+        @NotBlank @Pattern(regexp = "^[A-Za-z0-9 ]{2,10}$") String flightNumber,
         @NotNull Instant pickupAt,
         @NotNull @Min(1) @Max(100) Integer passengers,
         @Min(0) @Max(100) Integer luggageCount,
@@ -104,7 +104,7 @@ public final class BookingDtos {
      */
     public record UpdateBookingRequest(
         @NotBlank @Size(max = 500) String address,
-        @Pattern(regexp = "^$|^[A-Za-z0-9 ]{2,10}$") String flightNumber,
+        @NotBlank @Pattern(regexp = "^[A-Za-z0-9 ]{2,10}$") String flightNumber,
         @NotNull Instant pickupAt,
         @NotNull @Min(0) @Max(100) Integer luggageCount,
         @Size(max = 1000) String notes) {

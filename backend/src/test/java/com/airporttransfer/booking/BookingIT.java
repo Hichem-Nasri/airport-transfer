@@ -276,6 +276,12 @@ class BookingIT extends AbstractIT {
         create(token, badCurrency).andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("CURRENCY_NOT_SUPPORTED"));
 
+        ObjectNode noFlight = request();
+        noFlight.remove("flightNumber");
+        create(token, noFlight).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+            .andExpect(jsonPath("$.fieldErrors.flightNumber").exists());
+
         ObjectNode invalid = request();
         invalid.put("address", " ");
         invalid.put("passengers", 0);

@@ -48,7 +48,9 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
           <label class="field-label" for="flightNumber">{{ 'booking.fields.flightNumber' | translate }}</label>
           <input id="flightNumber" type="text" class="field-input uppercase" formControlName="flightNumber" maxlength="10"
                  placeholder="TU 714" [attr.aria-invalid]="form.controls.flightNumber.invalid" />
-          @if (form.controls.flightNumber.invalid) {
+          @if (form.controls.flightNumber.touched && form.controls.flightNumber.hasError('required')) {
+            <p class="field-error">{{ 'validation.required' | translate }}</p>
+          } @else if (form.controls.flightNumber.invalid) {
             <p class="field-error">{{ 'validation.flight' | translate }}</p>
           }
         </div>
@@ -131,7 +133,7 @@ export class DetailsStepComponent {
 
   readonly form = inject(FormBuilder).nonNullable.group({
     address: [this.draft.trip()?.address ?? '', [Validators.required, Validators.maxLength(500)]],
-    flightNumber: ['', Validators.pattern(FLIGHT_PATTERN)],
+    flightNumber: ['', [Validators.required, Validators.pattern(FLIGHT_PATTERN)]],
     returnFlightNumber: ['', Validators.pattern(FLIGHT_PATTERN)],
     luggageCount: [this.draft.trip()?.luggageCount ?? 0, [Validators.required, Validators.min(0), Validators.max(100)]],
     notes: ['', Validators.maxLength(1000)]

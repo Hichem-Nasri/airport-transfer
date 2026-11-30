@@ -66,6 +66,7 @@ abstract class OperationsTestSupport extends AbstractIT {
         n.put("direction", "AIRPORT_TO_ADDRESS");
         n.put("zoneId", z01);
         n.put("address", "12 Rue de Marseille, Tunis");
+        n.put("flightNumber", "TU714");
         n.put("pickupAt", pickupAt.truncatedTo(ChronoUnit.SECONDS).toString());
         n.put("passengers", 2);
         n.put("luggageCount", 1);

@@ -192,7 +192,7 @@ export class BookingDetailComponent {
       address: ['', [Validators.required, Validators.maxLength(500)]],
       date: ['', Validators.required],
       time: ['', Validators.required],
-      flightNumber: ['', Validators.pattern(/^$|^[A-Za-z0-9 ]{2,10}$/)],
+      flightNumber: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9 ]{2,10}$/)]],
       luggageCount: [0, [Validators.min(0), Validators.max(100)]],
       notes: ['', Validators.maxLength(1000)]
     },

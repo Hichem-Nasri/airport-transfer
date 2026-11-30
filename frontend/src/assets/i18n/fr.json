@@ -482,6 +482,6 @@
       "3": "Retour · trajet 1",
       "4": "Retour · trajet 2"
     },
-    "flightRequired": "Indiquez le numéro de vol du retour pour chaque trajet de retour."
+    "flightRequired": "Indiquez le numéro de vol de chaque trajet."
   }
 }

@@ -482,6 +482,6 @@
       "3": "Return · trip 1",
       "4": "Return · trip 2"
     },
-    "flightRequired": "Enter the return flight number for each return trip."
+    "flightRequired": "Enter the flight number for each trip."
   }
 }

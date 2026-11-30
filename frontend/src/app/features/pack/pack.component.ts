@@ -162,8 +162,8 @@ export class PackComponent {
 
   readonly form = this.fb.group({
     legs: this.fb.array<LegGroup>([
-      this.newLeg('ADDRESS_TO_AIRPORT', false),
-      this.newLeg('AIRPORT_TO_ADDRESS', false),
+      this.newLeg('ADDRESS_TO_AIRPORT', true),
+      this.newLeg('AIRPORT_TO_ADDRESS', true),
       this.newLeg('ADDRESS_TO_AIRPORT', true),
       this.newLeg('AIRPORT_TO_ADDRESS', true)
     ])
@@ -242,7 +242,7 @@ export class PackComponent {
     const requests = [];
     for (const [index, leg] of this.legs.controls.slice(0, this.legCount()).entries()) {
       const v = leg.getRawValue();
-      if (index >= 2 && !v.flightNumber.trim()) {
+      if (!v.flightNumber.trim()) {
         leg.markAllAsTouched();
         this.error.set('pack.flightRequired');
         return;
