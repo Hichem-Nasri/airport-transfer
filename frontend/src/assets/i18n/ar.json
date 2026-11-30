@@ -291,7 +291,10 @@
       "OUTBOUND": "ذهاب",
       "RETURN": "عودة",
       "ROUND": "ذهاب وعودة"
-    }
+    },
+    "privateTransfer": "نقل خاص",
+    "privateTransferSub": "سائق مخصص وسعر محدد مسبقاً",
+    "fromPrice": "ابتداءً من"
   },
   "staff": {
     "title": "إدارة الحجوزات",

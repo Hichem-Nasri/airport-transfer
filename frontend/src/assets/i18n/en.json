@@ -291,7 +291,10 @@
       "OUTBOUND": "Outbound",
       "RETURN": "Return",
       "ROUND": "Round trip"
-    }
+    },
+    "privateTransfer": "Private transfer",
+    "privateTransferSub": "Dedicated driver, price fixed in advance",
+    "fromPrice": "From"
   },
   "staff": {
     "title": "Booking management",

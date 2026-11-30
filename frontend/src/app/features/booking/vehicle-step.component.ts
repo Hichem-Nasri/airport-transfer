@@ -22,6 +22,22 @@ type QuoteState = { status: 'loading' } | { status: 'ok'; quote: BookingQuote } 
     <div class="space-y-5 pb-28">
       <app-route-summary />
 
+      @if (cheapest(); as c) {
+        <div class="flex items-center gap-3 rounded-2xl border-2 border-brand bg-white p-4">
+          <span class="h-6 w-6 shrink-0 rounded-full border-2 border-brand p-1" aria-hidden="true">
+            <span class="block h-full w-full rounded-full bg-brand"></span>
+          </span>
+          <span class="flex-1">
+            <span class="block text-lg font-extrabold">{{ 'booking.privateTransfer' | translate }}</span>
+            <span class="block text-xs font-semibold text-muted">{{ 'booking.privateTransferSub' | translate }}</span>
+          </span>
+          <span class="text-end">
+            <span class="block text-xs font-semibold text-muted">{{ 'booking.fromPrice' | translate }}</span>
+            <span class="block text-xl font-extrabold text-brand">{{ money(c.amount, c.currency) }}</span>
+          </span>
+        </div>
+      }
+
       <div role="radiogroup" [attr.aria-label]="'booking.steps.vehicle' | translate" class="space-y-3">
         @for (v of visibleVehicles(); track v.id) {
           <button type="button" role="radio"
@@ -104,6 +120,12 @@ export class VehicleStepComponent {
   readonly noneAvailable = computed(
     () => this.vehicleTypes().length > 0 && Object.keys(this.quotes()).length > 0 && this.visibleVehicles().length === 0
   );
+  readonly cheapest = computed(() => {
+    const legs = this.visibleVehicles()
+      .map((v) => this.quoteOf(v.id)?.leg)
+      .filter((l): l is NonNullable<typeof l> => !!l);
+    return legs.length ? legs.reduce((a, b) => (b.amount < a.amount ? b : a)) : null;
+  });
   readonly passengers = computed(() => this.draft.trip()?.passengers ?? 1);
   readonly selectedQuote = computed(() => {
     const id = this.draft.vehicleTypeId();

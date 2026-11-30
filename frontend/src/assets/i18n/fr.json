@@ -291,7 +291,10 @@
       "OUTBOUND": "Aller",
       "RETURN": "Retour",
       "ROUND": "Aller-retour"
-    }
+    },
+    "privateTransfer": "Transfert privé",
+    "privateTransferSub": "Chauffeur dédié, prix fixé à l’avance",
+    "fromPrice": "À partir de"
   },
   "staff": {
     "title": "Gestion des réservations",
