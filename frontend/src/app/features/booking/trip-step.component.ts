@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { startWith } from 'rxjs';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,7 +9,7 @@ import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { todayInTunis } from '../../core/tunis-time';
 import { TUNIS_ZONE, localToIso } from '../../core/zoned-time';
-import { AirportPickerComponent } from '../../shared/airport-picker.component';
+import { RouteFieldsComponent } from '../../shared/route-fields.component';
 import { StickyBarComponent } from '../../shared/sticky-bar.component';
 import { BookingDraftService } from './booking-draft.service';
 import { TripPrefill, parsePrefill } from './prefill';
@@ -51,7 +50,7 @@ function tripTimes(zoneOf: (airportId: number | null) => string) {
 @Component({
   selector: 'app-trip-step',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, AirportPickerComponent],
+  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteFieldsComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="next()" novalidate class="space-y-6 pb-28">
       <div role="group" [attr.aria-label]="'booking.tripKind' | translate"
@@ -68,49 +67,13 @@ function tripTimes(zoneOf: (airportId: number | null) => string) {
         </button>
       </div>
 
-      @if (fromAirport()) {
-        <app-airport-picker inputId="airportId" label="booking.fields.from" [airports]="airports()"
-                            [invalid]="form.controls.airportId.touched && form.controls.airportId.invalid"
-                            [airportId]="form.controls.airportId.value" (airportIdChange)="form.controls.airportId.setValue($event); form.controls.airportId.markAsTouched()"
-                            [terminal]="form.controls.terminal.value" (terminalChange)="form.controls.terminal.setValue($event)" />
-      } @else {
-        <div>
-          <label class="field-label" for="areaId">{{ 'booking.fields.from' | translate }}</label>
-          <select id="areaId" class="field-input" formControlName="areaId"
-                  [attr.aria-invalid]="form.controls.areaId.touched && form.controls.areaId.invalid">
-            <option [ngValue]="null" disabled>{{ 'booking.choose' | translate }}</option>
-            @for (a of areas(); track a.id) {
-              <option [ngValue]="a.id">{{ a.label }}</option>
-            }
-          </select>
-        </div>
-      }
-
-      <div class="flex justify-center">
-        <button type="button" class="btn-secondary px-4" (click)="swap()">⇅ {{ 'booking.swap' | translate }}</button>
-      </div>
-
-      @if (fromAirport()) {
-        <div>
-          <label class="field-label" for="areaId">{{ 'booking.fields.to' | translate }}</label>
-          <select id="areaId" class="field-input" formControlName="areaId"
-                  [attr.aria-invalid]="form.controls.areaId.touched && form.controls.areaId.invalid">
-            <option [ngValue]="null" disabled>{{ 'booking.choose' | translate }}</option>
-            @for (a of areas(); track a.id) {
-              <option [ngValue]="a.id">{{ a.label }}</option>
-            }
-          </select>
-          @if (form.controls.areaId.touched && form.controls.areaId.invalid) {
-            <p class="field-error">{{ 'validation.required' | translate }}</p>
-          }
-        </div>
-      } @else {
-        <app-airport-picker inputId="airportId" label="booking.fields.to" [airports]="airports()"
-                            [invalid]="form.controls.airportId.touched && form.controls.airportId.invalid"
-                            [airportId]="form.controls.airportId.value" (airportIdChange)="form.controls.airportId.setValue($event); form.controls.airportId.markAsTouched()"
-                            [terminal]="form.controls.terminal.value" (terminalChange)="form.controls.terminal.setValue($event)" />
-      }
-      @if (form.controls.airportId.touched && form.controls.airportId.invalid) {
+      <app-route-fields idPrefix="trip" [airports]="airports()" [areas]="areas()"
+                        [invalid]="(form.controls.airportId.touched && form.controls.airportId.invalid) || (form.controls.areaId.touched && form.controls.areaId.invalid)"
+                        [direction]="form.controls.direction.value" (directionChange)="form.controls.direction.setValue($event)"
+                        [airportId]="form.controls.airportId.value" (airportIdChange)="form.controls.airportId.setValue($event); form.controls.airportId.markAsTouched()"
+                        [terminal]="form.controls.terminal.value" (terminalChange)="form.controls.terminal.setValue($event)"
+                        [areaId]="form.controls.areaId.value" (areaIdChange)="form.controls.areaId.setValue($event); form.controls.areaId.markAsTouched()" />
+      @if ((form.controls.airportId.touched && form.controls.airportId.invalid) || (form.controls.areaId.touched && form.controls.areaId.invalid)) {
         <p class="field-error">{{ 'validation.required' | translate }}</p>
       }
 
@@ -216,34 +179,13 @@ export class TripStepComponent {
     { validators: tripTimes((id) => this.zoneOf(id)) }
   );
 
-  private readonly directionValue = toSignal(
-    this.form.controls.direction.valueChanges.pipe(startWith(this.form.controls.direction.value)),
-    { initialValue: this.form.controls.direction.value }
+  readonly areas = computed(() =>
+    this.zones()
+      .flatMap((z) => z.areas.map((a) => ({ id: a.id, zoneId: z.id, country: z.country, label: localName(a, this.lang.current()) })))
+      .sort((a, b) => a.label.localeCompare(b.label, this.lang.current()))
   );
-  readonly fromAirport = computed(() => this.directionValue() === 'AIRPORT_TO_ADDRESS');
-
-  private readonly airportId = toSignal(
-    this.form.controls.airportId.valueChanges.pipe(startWith(this.form.controls.airportId.value)),
-    { initialValue: this.form.controls.airportId.value }
-  );
-
-  /** The customer picks a destination in the airport's country; its pricing zone is derived from it. */
-  readonly areas = computed(() => {
-    const country = this.airports().find((a) => a.id === this.airportId())?.country;
-    return this.zones()
-      .filter((z) => !country || z.country === country)
-      .flatMap((z) => z.areas.map((a) => ({ id: a.id, zoneId: z.id, label: localName(a, this.lang.current()) })))
-      .sort((a, b) => a.label.localeCompare(b.label, this.lang.current()));
-  });
 
   constructor() {
-    // Another airport may be in another country: a destination that no longer applies is dropped.
-    this.form.controls.airportId.valueChanges.subscribe(() => {
-      const areaId = this.form.controls.areaId.value;
-      if (areaId !== null && !this.areas().some((a) => a.id === areaId)) {
-        this.form.controls.areaId.setValue(null);
-      }
-    });
     // The return date and time are required only for a round trip.
     this.form.controls.roundTrip.valueChanges.subscribe((roundTrip) => {
       for (const c of [this.form.controls.returnDate, this.form.controls.returnTime]) {
@@ -259,11 +201,6 @@ export class TripStepComponent {
   /** Pickup times are typed and shown in the time zone of the airport. */
   private zoneOf(airportId: number | null): string {
     return this.airports().find((a) => a.id === airportId)?.timeZone ?? TUNIS_ZONE;
-  }
-
-  swap(): void {
-    const c = this.form.controls.direction;
-    c.setValue(c.value === 'AIRPORT_TO_ADDRESS' ? 'ADDRESS_TO_AIRPORT' : 'AIRPORT_TO_ADDRESS');
   }
 
   showRequired(control: 'date' | 'time' | 'returnDate' | 'returnTime'): boolean {

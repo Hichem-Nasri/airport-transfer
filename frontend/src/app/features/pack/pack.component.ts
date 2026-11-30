@@ -12,7 +12,7 @@ import { errorKey } from '../../core/api-error';
 import { LanguageService } from '../../core/language.service';
 import { Localized, localName } from '../../core/localized';
 import { localToIso, todayIn } from '../../core/zoned-time';
-import { AirportPickerComponent } from '../../shared/airport-picker.component';
+import { RouteFieldsComponent } from '../../shared/route-fields.component';
 import { formatMoney } from '../../core/money';
 
 const DRAFT_KEY = 'hms.pack.draft';
@@ -35,7 +35,7 @@ type LegGroup = FormGroup<{
 @Component({
   selector: 'app-pack',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, RouterLink, AirportPickerComponent],
+  imports: [ReactiveFormsModule, TranslateModule, RouterLink, RouteFieldsComponent],
   template: `
     <section class="mx-auto max-w-2xl px-4 py-6 pb-32">
       <h1 class="text-2xl font-extrabold">{{ 'pack.title' | translate }}</h1>
@@ -73,41 +73,11 @@ type LegGroup = FormGroup<{
               <fieldset [formGroupName]="i" class="space-y-4 rounded-2xl border border-brand-line bg-white p-4">
                 <legend class="px-2 font-extrabold">{{ 'pack.legs.' + (i + 1) | translate }}</legend>
 
-                @if (leg.controls.direction.value === 'AIRPORT_TO_ADDRESS') {
-                <div>
-                  <app-airport-picker [inputId]="'airport-' + i" label="booking.fields.from" [airports]="airports()"
-                                      [airportId]="leg.controls.airportId.value"
-                                      (airportIdChange)="leg.controls.airportId.setValue($event); airportChanged(leg)"
-                                      [terminal]="leg.controls.terminal.value"
-                                      (terminalChange)="leg.controls.terminal.setValue($event)" />
-                </div>
-                <div>
-                  <label class="field-label" [for]="'area-' + i">{{ 'booking.fields.to' | translate }}</label>
-                  <select [id]="'area-' + i" class="field-input" formControlName="areaId">
-                    <option [ngValue]="null" disabled>{{ 'booking.choose' | translate }}</option>
-                    @for (a of areasFor(leg); track a.id) {
-                      <option [ngValue]="a.id">{{ a.label }}</option>
-                    }
-                  </select>
-                </div>
-                } @else {
-                <div>
-                  <label class="field-label" [for]="'area-' + i">{{ 'booking.fields.from' | translate }}</label>
-                  <select [id]="'area-' + i" class="field-input" formControlName="areaId">
-                    <option [ngValue]="null" disabled>{{ 'booking.choose' | translate }}</option>
-                    @for (a of areasFor(leg); track a.id) {
-                      <option [ngValue]="a.id">{{ a.label }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <app-airport-picker [inputId]="'airport-' + i" label="booking.fields.to" [airports]="airports()"
-                                      [airportId]="leg.controls.airportId.value"
-                                      (airportIdChange)="leg.controls.airportId.setValue($event); airportChanged(leg)"
-                                      [terminal]="leg.controls.terminal.value"
-                                      (terminalChange)="leg.controls.terminal.setValue($event)" />
-                </div>
-                }
+                <app-route-fields [idPrefix]="'leg' + i" [airports]="airports()" [areas]="areas()"
+                                  [direction]="leg.controls.direction.value" (directionChange)="leg.controls.direction.setValue($event)"
+                                  [airportId]="leg.controls.airportId.value" (airportIdChange)="leg.controls.airportId.setValue($event)"
+                                  [terminal]="leg.controls.terminal.value" (terminalChange)="leg.controls.terminal.setValue($event)"
+                                  [areaId]="leg.controls.areaId.value" (areaIdChange)="leg.controls.areaId.setValue($event)" />
 
                 <div>
                   <label class="field-label" [for]="'address-' + i">{{ 'booking.fields.address' | translate }}</label>
@@ -261,20 +231,11 @@ export class PackComponent {
     return localName(item, this.lang.current());
   }
 
-  areasFor(leg: LegGroup): { id: number; zoneId: number; label: string }[] {
-    const country = this.airports().find((a) => a.id === leg.controls.airportId.value)?.country;
-    return this.zones()
-      .filter((z) => !country || z.country === country)
-      .flatMap((z) => z.areas.map((a) => ({ id: a.id, zoneId: z.id, label: localName(a, this.lang.current()) })))
-      .sort((a, b) => a.label.localeCompare(b.label, this.lang.current()));
-  }
-
-  airportChanged(leg: LegGroup): void {
-    const areaId = leg.controls.areaId.value;
-    if (areaId !== null && !this.areasFor(leg).some((x) => x.id === areaId)) {
-      leg.controls.areaId.setValue(null);
-    }
-  }
+  readonly areas = computed(() =>
+    this.zones()
+      .flatMap((z) => z.areas.map((a) => ({ id: a.id, zoneId: z.id, country: z.country, label: localName(a, this.lang.current()) })))
+      .sort((a, b) => a.label.localeCompare(b.label, this.lang.current()))
+  );
 
   setRoundTrip(value: boolean): void {
     this.roundTrip.set(value);

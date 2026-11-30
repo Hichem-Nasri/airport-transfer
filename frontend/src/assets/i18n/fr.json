@@ -233,7 +233,8 @@
       "from": "Départ",
       "to": "Destination",
       "terminal": "Terminal",
-      "country": "Pays"
+      "country": "Pays",
+      "city": "Ville"
     },
     "hints": {
       "address": "Hôtel, rue, numéro, ville : le chauffeur vous y retrouve."
@@ -283,6 +284,10 @@
     "country": {
       "FR": "France",
       "TN": "Tunisie"
+    },
+    "type": {
+      "AIRPORT": "Aéroport",
+      "ADDRESS": "Adresse"
     }
   },
   "staff": {

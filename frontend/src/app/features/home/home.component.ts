@@ -10,7 +10,7 @@ import { CurrencyService } from '../../core/currency.service';
 import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
-import { AirportPickerComponent } from '../../shared/airport-picker.component';
+import { RouteFieldsComponent } from '../../shared/route-fields.component';
 import { todayInTunis } from '../../core/tunis-time';
 
 type Preview =
@@ -20,7 +20,7 @@ type Preview =
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslateModule, AirportPickerComponent],
+  imports: [FormsModule, RouterLink, TranslateModule, RouteFieldsComponent],
   template: `
     <section class="bg-brand-soft/60 px-4 pb-20 pt-10 sm:px-6 md:px-12 md:pb-28 md:pt-16">
       <div class="mx-auto grid w-full max-w-6xl items-start gap-10 lg:grid-cols-2">
@@ -52,37 +52,8 @@ type Preview =
           </div>
 
           <div class="mt-4 space-y-3">
-            @if (direction() === 'AIRPORT_TO_ADDRESS') {
-              <app-airport-picker inputId="h-airport" label="booking.fields.from" [airports]="airports()"
-                                  [airportId]="airportId()" (airportIdChange)="chooseAirport($event)"
-                                  [(terminal)]="terminal" />
-            } @else {
-              <div>
-                <label class="field-label" for="h-area">{{ 'booking.fields.from' | translate }}</label>
-                <select id="h-area" name="areaId" class="field-input" [ngModel]="areaId()" (ngModelChange)="areaId.set($any($event))">
-                  <option [ngValue]="null">{{ 'booking.choose' | translate }}</option>
-                  @for (a of areas(); track a.id) { <option [ngValue]="a.id">{{ a.label }}</option> }
-                </select>
-              </div>
-            }
-
-            <div class="flex justify-center">
-              <button type="button" class="btn-secondary px-4" (click)="swap()">⇅ {{ 'booking.swap' | translate }}</button>
-            </div>
-
-            @if (direction() === 'AIRPORT_TO_ADDRESS') {
-              <div>
-                <label class="field-label" for="h-area">{{ 'booking.fields.to' | translate }}</label>
-                <select id="h-area" name="areaId" class="field-input" [ngModel]="areaId()" (ngModelChange)="areaId.set($any($event))">
-                  <option [ngValue]="null">{{ 'booking.choose' | translate }}</option>
-                  @for (a of areas(); track a.id) { <option [ngValue]="a.id">{{ a.label }}</option> }
-                </select>
-              </div>
-            } @else {
-              <app-airport-picker inputId="h-airport" label="booking.fields.to" [airports]="airports()"
-                                  [airportId]="airportId()" (airportIdChange)="chooseAirport($event)"
-                                  [(terminal)]="terminal" />
-            }
+            <app-route-fields idPrefix="h" [airports]="airports()" [areas]="areas()"
+                              [(direction)]="direction" [(airportId)]="airportId" [(terminal)]="terminal" [(areaId)]="areaId" />
 
             <div>
               <label class="field-label" for="h-address">{{ 'booking.fields.addressShort' | translate }}</label>
@@ -239,14 +210,11 @@ export class HomeComponent {
   readonly address = signal('');
   readonly luggage = signal(0);
 
-  /** Destinations of the chosen airport's country (all of them until an airport is chosen). */
-  readonly areas = computed(() => {
-    const country = this.airports().find((a) => a.id === this.airportId())?.country;
-    return this.zones()
-      .filter((z) => !country || z.country === country)
-      .flatMap((z) => z.areas.map((a) => ({ id: a.id, zoneId: z.id, label: localName(a, this.lang.current()) })))
-      .sort((a, b) => a.label.localeCompare(b.label, this.lang.current()));
-  });
+  readonly areas = computed(() =>
+    this.zones()
+      .flatMap((z) => z.areas.map((a) => ({ id: a.id, zoneId: z.id, country: z.country, label: localName(a, this.lang.current()) })))
+      .sort((a, b) => a.label.localeCompare(b.label, this.lang.current()))
+  );
 
   readonly maxPassengers = computed(() => Math.max(1, ...this.vehicleTypes().map((v) => v.maxPassengers)));
 
@@ -299,14 +267,6 @@ export class HomeComponent {
     return p.state === 'ok' ? p : null;
   });
 
-  /** Picking an airport of another country drops a destination that no longer applies. */
-  chooseAirport(id: number | null): void {
-    this.airportId.set(id);
-    if (!this.areas().some((a) => a.id === this.areaId())) {
-      this.areaId.set(null);
-    }
-  }
-
   airportName(item: Airport): string {
     return localName(item, this.lang.current());
   }
@@ -326,10 +286,6 @@ export class HomeComponent {
   setPassengers(value: number | string | null): void {
     const n = Math.floor(Number(value));
     this.passengers.set(Number.isFinite(n) ? Math.min(this.maxPassengers(), Math.max(1, n)) : 1);
-  }
-
-  swap(): void {
-    this.direction.set(this.direction() === 'AIRPORT_TO_ADDRESS' ? 'ADDRESS_TO_AIRPORT' : 'AIRPORT_TO_ADDRESS');
   }
 
   setLuggage(value: number | string | null): void {
