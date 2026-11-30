@@ -209,7 +209,6 @@
       "AIRPORT_TO_ADDRESS": "Transfert depuis l’aéroport",
       "ADDRESS_TO_AIRPORT": "Transfert vers l’aéroport"
     },
-    "roundTrip": "Retour",
     "choose": "Choisir…",
     "fields": {
       "airport": "Aéroport",
@@ -278,7 +277,6 @@
       "locked": "Un chauffeur est affecté : pour toute modification, contactez-nous ou annulez la réservation."
     },
     "tripKind": "Type de trajet",
-    "oneWay": "Aller",
     "swap": "Inverser le sens",
     "terminalAny": "Terminal non précisé",
     "country": {
@@ -288,6 +286,11 @@
     "type": {
       "AIRPORT": "Aéroport",
       "ADDRESS": "Adresse"
+    },
+    "kind": {
+      "OUTBOUND": "Aller",
+      "RETURN": "Retour",
+      "ROUND": "Aller-retour"
     }
   },
   "staff": {

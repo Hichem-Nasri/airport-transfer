@@ -10,6 +10,7 @@ import { localName } from '../../core/localized';
 import { todayInTunis } from '../../core/tunis-time';
 import { TUNIS_ZONE, localToIso } from '../../core/zoned-time';
 import { RouteFieldsComponent } from '../../shared/route-fields.component';
+import { TripKind, TripKindComponent } from '../../shared/trip-kind.component';
 import { StickyBarComponent } from '../../shared/sticky-bar.component';
 import { BookingDraftService } from './booking-draft.service';
 import { TripPrefill, parsePrefill } from './prefill';
@@ -50,26 +51,14 @@ function tripTimes(zoneOf: (airportId: number | null) => string) {
 @Component({
   selector: 'app-trip-step',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteFieldsComponent],
+  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteFieldsComponent, TripKindComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="next()" novalidate class="space-y-6 pb-28">
-      <div role="group" [attr.aria-label]="'booking.tripKind' | translate"
-           class="grid grid-cols-2 gap-2 rounded-2xl border border-brand-line bg-white p-1.5">
-        <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-semibold"
-                [class.bg-brand]="!form.controls.roundTrip.value" [class.text-white]="!form.controls.roundTrip.value"
-                [attr.aria-pressed]="!form.controls.roundTrip.value" (click)="form.controls.roundTrip.setValue(false)">
-          {{ 'booking.oneWay' | translate }}
-        </button>
-        <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-semibold"
-                [class.bg-brand]="form.controls.roundTrip.value" [class.text-white]="form.controls.roundTrip.value"
-                [attr.aria-pressed]="form.controls.roundTrip.value" (click)="form.controls.roundTrip.setValue(true)">
-          ⇄ {{ 'booking.roundTrip' | translate }}
-        </button>
-      </div>
+      <app-trip-kind [kind]="kind()" (kindChange)="setKind($event)" />
 
       <app-route-fields idPrefix="trip" [airports]="airports()" [areas]="areas()"
-                        [invalid]="(form.controls.airportId.touched && form.controls.airportId.invalid) || (form.controls.areaId.touched && form.controls.areaId.invalid)"
-                        [direction]="form.controls.direction.value" (directionChange)="form.controls.direction.setValue($event)"
+                        [invalidAirport]="form.controls.airportId.touched && form.controls.airportId.invalid"
+                        [invalidArea]="form.controls.areaId.touched && form.controls.areaId.invalid"
                         [airportId]="form.controls.airportId.value" (airportIdChange)="form.controls.airportId.setValue($event); form.controls.airportId.markAsTouched()"
                         [terminal]="form.controls.terminal.value" (terminalChange)="form.controls.terminal.setValue($event)"
                         [areaId]="form.controls.areaId.value" (areaIdChange)="form.controls.areaId.setValue($event); form.controls.areaId.markAsTouched()" />
@@ -184,6 +173,16 @@ export class TripStepComponent {
       .flatMap((z) => z.areas.map((a) => ({ id: a.id, zoneId: z.id, country: z.country, label: localName(a, this.lang.current()) })))
       .sort((a, b) => a.label.localeCompare(b.label, this.lang.current()))
   );
+
+  kind(): TripKind {
+    const f = this.form.controls;
+    return f.roundTrip.value ? 'ROUND' : f.direction.value === 'ADDRESS_TO_AIRPORT' ? 'RETURN' : 'OUTBOUND';
+  }
+
+  setKind(kind: TripKind): void {
+    this.form.controls.roundTrip.setValue(kind === 'ROUND');
+    this.form.controls.direction.setValue(kind === 'RETURN' ? 'ADDRESS_TO_AIRPORT' : 'AIRPORT_TO_ADDRESS');
+  }
 
   constructor() {
     // The return date and time are required only for a round trip.

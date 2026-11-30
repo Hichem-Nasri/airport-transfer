@@ -13,6 +13,7 @@ import { LanguageService } from '../../core/language.service';
 import { Localized, localName } from '../../core/localized';
 import { localToIso, todayIn } from '../../core/zoned-time';
 import { RouteFieldsComponent } from '../../shared/route-fields.component';
+import { TripKindComponent } from '../../shared/trip-kind.component';
 import { formatMoney } from '../../core/money';
 
 const DRAFT_KEY = 'hms.pack.draft';
@@ -35,7 +36,7 @@ type LegGroup = FormGroup<{
 @Component({
   selector: 'app-pack',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, RouterLink, RouteFieldsComponent],
+  imports: [ReactiveFormsModule, TranslateModule, RouterLink, RouteFieldsComponent, TripKindComponent],
   template: `
     <section class="mx-auto max-w-2xl px-4 py-6 pb-32">
       <h1 class="text-2xl font-extrabold">{{ 'pack.title' | translate }}</h1>
@@ -53,19 +54,7 @@ type LegGroup = FormGroup<{
         </div>
       } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-6 space-y-6">
-          <div role="group" [attr.aria-label]="'booking.tripKind' | translate"
-               class="grid grid-cols-2 gap-2 rounded-2xl border border-brand-line bg-white p-1.5">
-            <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-semibold"
-                    [class.bg-brand]="!roundTrip()" [class.text-white]="!roundTrip()"
-                    [attr.aria-pressed]="!roundTrip()" (click)="setRoundTrip(false)">
-              {{ 'booking.oneWay' | translate }}
-            </button>
-            <button type="button" class="min-h-11 rounded-xl px-3 text-sm font-semibold"
-                    [class.bg-brand]="roundTrip()" [class.text-white]="roundTrip()"
-                    [attr.aria-pressed]="roundTrip()" (click)="setRoundTrip(true)">
-              ⇄ {{ 'booking.roundTrip' | translate }}
-            </button>
-          </div>
+          <app-trip-kind [kinds]="['OUTBOUND', 'ROUND']" [kind]="roundTrip() ? 'ROUND' : 'OUTBOUND'" (kindChange)="setRoundTrip($event === 'ROUND')" />
 
           <div formArrayName="legs" class="space-y-6">
             @for (leg of legs.controls; track leg; let i = $index) {
@@ -74,7 +63,7 @@ type LegGroup = FormGroup<{
                 <legend class="px-2 font-extrabold">{{ 'pack.legs.' + (i + 1) | translate }}</legend>
 
                 <app-route-fields [idPrefix]="'leg' + i" [airports]="airports()" [areas]="areas()"
-                                  [direction]="leg.controls.direction.value" (directionChange)="leg.controls.direction.setValue($event)"
+                                  [countries]="countryCodes()" [showCountry]="true" [defaultCountry]="legCountries[i]"
                                   [airportId]="leg.controls.airportId.value" (airportIdChange)="leg.controls.airportId.setValue($event)"
                                   [terminal]="leg.controls.terminal.value" (terminalChange)="leg.controls.terminal.setValue($event)"
                                   [areaId]="leg.controls.areaId.value" (areaIdChange)="leg.controls.areaId.setValue($event)" />
@@ -155,6 +144,8 @@ export class PackComponent {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
 
+  readonly legCountries = ['FR', 'TN', 'TN', 'FR'];
+  readonly countryCodes = computed(() => [...new Set(this.zones().map((z) => z.country))].sort((a, b) => (a === 'FR' ? -1 : b === 'FR' ? 1 : a.localeCompare(b))));
   readonly roundTrip = signal(true);
   readonly legCount = computed(() => (this.roundTrip() ? 4 : 2));
   readonly today = todayIn('Europe/Paris');

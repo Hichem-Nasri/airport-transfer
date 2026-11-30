@@ -209,7 +209,6 @@
       "AIRPORT_TO_ADDRESS": "من المطار",
       "ADDRESS_TO_AIRPORT": "إلى المطار"
     },
-    "roundTrip": "عودة",
     "choose": "اختر…",
     "fields": {
       "airport": "المطار",
@@ -278,7 +277,6 @@
       "locked": "تم تعيين سائق: لأي تعديل، تواصل معنا أو ألغِ الحجز."
     },
     "tripKind": "نوع الرحلة",
-    "oneWay": "ذهاب",
     "swap": "عكس الاتجاه",
     "terminalAny": "المحطة غير محددة",
     "country": {
@@ -288,6 +286,11 @@
     "type": {
       "AIRPORT": "مطار",
       "ADDRESS": "عنوان"
+    },
+    "kind": {
+      "OUTBOUND": "ذهاب",
+      "RETURN": "عودة",
+      "ROUND": "ذهاب وعودة"
     }
   },
   "staff": {

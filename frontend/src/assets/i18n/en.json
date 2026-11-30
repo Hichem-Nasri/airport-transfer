@@ -209,7 +209,6 @@
       "AIRPORT_TO_ADDRESS": "From the airport",
       "ADDRESS_TO_AIRPORT": "To the airport"
     },
-    "roundTrip": "Return",
     "choose": "Choose…",
     "fields": {
       "airport": "Airport",
@@ -278,7 +277,6 @@
       "locked": "A driver is assigned: to change anything, contact us or cancel the booking."
     },
     "tripKind": "Trip type",
-    "oneWay": "Outbound",
     "swap": "Swap direction",
     "terminalAny": "Terminal not specified",
     "country": {
@@ -288,6 +286,11 @@
     "type": {
       "AIRPORT": "Airport",
       "ADDRESS": "Address"
+    },
+    "kind": {
+      "OUTBOUND": "Outbound",
+      "RETURN": "Return",
+      "ROUND": "Round trip"
     }
   },
   "staff": {
