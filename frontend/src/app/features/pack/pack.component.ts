@@ -146,7 +146,7 @@ export class PackComponent {
 
   readonly legCountries = ['FR', 'TN', 'TN', 'FR'];
   readonly countryCodes = computed(() => [...new Set(this.zones().map((z) => z.country))].sort((a, b) => (a === 'FR' ? -1 : b === 'FR' ? 1 : a.localeCompare(b))));
-  readonly roundTrip = signal(true);
+  readonly roundTrip = signal(false);
   readonly legCount = computed(() => (this.roundTrip() ? 4 : 2));
   readonly today = todayIn('Europe/Paris');
   readonly airports = toSignal(this.catalog.airports(), { initialValue: [] as Airport[] });
