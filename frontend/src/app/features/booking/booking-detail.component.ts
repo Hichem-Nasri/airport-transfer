@@ -21,7 +21,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
       <a routerLink="/bookings" class="text-sm font-semibold text-brand hover:underline print:hidden">‹ {{ 'bookings.title' | translate }}</a>
 
       @if (error(); as key) {
-        <p class="mt-6 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+        <p class="mt-6 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
       }
 
       @if (loading()) {
@@ -134,7 +134,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
               <textarea id="notes" rows="3" class="field-input py-2" formControlName="notes"></textarea>
             </div>
             @if (formError(); as key) {
-              <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+              <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
             }
             <div class="flex gap-2">
               <button type="submit" class="btn-primary" [disabled]="busy()">{{ 'admin.save' | translate }}</button>

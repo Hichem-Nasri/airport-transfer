@@ -21,7 +21,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
       <a routerLink="/staff/bookings" class="font-semibold text-brand hover:underline">← {{ 'staff.backToList' | translate }}</a>
 
       @if (loadError(); as key) {
-        <p class="mt-6 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+        <p class="mt-6 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
       }
 
       @if (data(); as d) {
@@ -79,7 +79,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
           <h2 class="font-extrabold">{{ 'staff.actions' | translate }}</h2>
 
           @if (actionError(); as key) {
-            <p class="mt-3 rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+            <p class="mt-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
           }
 
           @if (terminal()) {
@@ -118,7 +118,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
                   </button>
                 </div>
                 @if (conflict()) {
-                  <div class="mt-3 rounded-xl bg-brand-soft p-3" role="alert">
+                  <div class="mt-3 rounded-xl bg-white p-3" role="alert">
                     <p class="text-sm font-semibold">{{ 'errors.DRIVER_UNAVAILABLE' | translate }}</p>
                     <button type="button" class="btn-secondary mt-2" [disabled]="busy()" (click)="assign(d, true)">{{ 'staff.assignAnyway' | translate }}</button>
                   </div>

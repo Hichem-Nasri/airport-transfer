@@ -73,7 +73,7 @@ const PAGE_SIZE = 20;
           </select>
         </div>
         <label class="flex min-h-11 items-center gap-3 font-semibold sm:col-span-2">
-          <input type="checkbox" class="h-5 w-5 accent-[#D2001A]" formControlName="unassigned" />
+          <input type="checkbox" class="h-5 w-5 accent-brand" formControlName="unassigned" />
           {{ 'staff.filters.unassigned' | translate }}
         </label>
         <div class="flex gap-2 sm:col-span-2 lg:justify-end">
@@ -83,7 +83,7 @@ const PAGE_SIZE = 20;
       </form>
 
       @if (error(); as key) {
-        <p class="mt-6 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+        <p class="mt-6 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
       }
 
       @if (loading()) {

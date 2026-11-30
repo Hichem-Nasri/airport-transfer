@@ -65,7 +65,7 @@ type QuoteState = { status: 'loading' } | { status: 'ok'; quote: BookingQuote } 
       </div>
 
       @if (noneAvailable()) {
-        <p class="rounded-xl border border-brand-line bg-white px-4 py-3 text-sm font-semibold" role="alert">
+        <p class="rounded-xl border border-danger bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">
           {{ 'booking.vehicle.none' | translate }}
         </p>
       }

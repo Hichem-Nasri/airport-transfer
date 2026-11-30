@@ -114,7 +114,7 @@ type LegGroup = FormGroup<{
           </div>
 
           @if (error(); as key) {
-            <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+            <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
           }
 
           <div class="fixed inset-x-0 bottom-0 border-t border-brand-line bg-white px-4 py-3">

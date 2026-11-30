@@ -31,7 +31,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
       </div>
 
       @if (error(); as key) {
-        <p class="mt-6 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+        <p class="mt-6 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
       }
 
       @if (loading()) {

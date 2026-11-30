@@ -19,7 +19,7 @@ const MIN_PASSWORD = 8;
         <p class="mt-8 rounded-xl bg-brand-soft px-4 py-3 font-semibold" role="status">{{ 'auth.reset.done' | translate }}</p>
         <a routerLink="/login" class="btn-primary mt-6">{{ 'auth.login.submit' | translate }}</a>
       } @else if (!token) {
-        <p class="mt-8 rounded-xl bg-brand-soft px-4 py-3 font-semibold text-brand-dark" role="alert">{{ 'errors.RESET_TOKEN_INVALID' | translate }}</p>
+        <p class="mt-8 rounded-xl bg-white px-4 py-3 font-semibold text-danger" role="alert">{{ 'errors.RESET_TOKEN_INVALID' | translate }}</p>
         <a routerLink="/forgot-password" class="btn-secondary mt-6">{{ 'auth.reset.again' | translate }}</a>
       } @else {
         <form class="mt-8 space-y-5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -36,7 +36,7 @@ const MIN_PASSWORD = 8;
             }
           </div>
           @if (error(); as key) {
-            <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+            <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
             @if (tokenExpired()) {
               <a routerLink="/forgot-password" class="btn-secondary w-full">{{ 'auth.reset.again' | translate }}</a>
             }

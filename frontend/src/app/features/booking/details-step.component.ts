@@ -86,7 +86,7 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
         <legend class="field-label">{{ 'booking.fields.paymentMethod' | translate }}</legend>
         <div class="mt-2 space-y-2">
           <label class="flex min-h-11 items-center gap-3 rounded-xl border-2 border-brand bg-brand-soft px-4 font-semibold">
-            <input type="radio" class="h-5 w-5 accent-[#D2001A]" checked name="payment" value="CASH" />
+            <input type="radio" class="h-5 w-5 accent-brand" checked name="payment" value="CASH" />
             {{ 'booking.payment.CASH' | translate }}
           </label>
           <label class="flex min-h-11 items-center gap-3 rounded-xl border border-brand-line bg-white px-4 text-muted opacity-60">
@@ -97,7 +97,7 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
       </fieldset>
 
       @if (error(); as key) {
-        <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">
+        <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">
           {{ key | translate }}
         </p>
       }

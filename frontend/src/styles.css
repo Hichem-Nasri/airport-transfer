@@ -11,10 +11,10 @@
       focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1;
   }
   .field-input[aria-invalid='true'] {
-    @apply border-brand;
+    @apply border-danger;
   }
   .field-error {
-    @apply mt-1 text-sm font-semibold text-brand-dark;
+    @apply mt-1 text-sm font-semibold text-danger;
   }
   .btn-primary {
     @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-center font-semibold
@@ -37,8 +37,8 @@
   background: #fff;
   padding: 0.75rem 1rem;
   font-weight: 600;
-  color: #0b1b33;
-  border: 2px solid #d2001a;
+  color: #0f2a24;
+  border: 2px solid #0b6b57;
 }
 .skip-link:focus {
   top: 1rem;

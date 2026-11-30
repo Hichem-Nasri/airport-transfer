@@ -34,7 +34,7 @@ import { parseTndInput } from '../../core/tariff-input';
     </div>
 
     @if (error(); as key) {
-      <p class="mt-4 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+      <p class="mt-4 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
     }
     @if (notice(); as n) {
       <p class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold" role="status">{{ n | translate }}</p>

@@ -49,7 +49,7 @@ const MIN_PASSWORD = 8;
             }
           </div>
           @if (profileError(); as key) {
-            <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+            <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
           }
           @if (profileSaved()) {
             <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold" role="status">{{ 'account.profile.saved' | translate }}</p>
@@ -81,7 +81,7 @@ const MIN_PASSWORD = 8;
             }
           </div>
           @if (passwordError(); as key) {
-            <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+            <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
           }
           @if (passwordSaved()) {
             <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold" role="status">{{ 'account.password.saved' | translate }}</p>

@@ -29,7 +29,7 @@ import { AuthService } from '../../core/auth.service';
             }
           </div>
           @if (error(); as key) {
-            <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+            <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
           }
           <button type="submit" class="btn-primary w-full" [disabled]="loading()">{{ 'auth.forgot.submit' | translate }}</button>
         </form>

@@ -45,7 +45,7 @@ const PAGE_SIZE = 20;
     </form>
 
     @if (error(); as key) {
-      <p class="mt-4 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">{{ key | translate }}</p>
+      <p class="mt-4 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
     }
     @if (notice(); as n) {
       <p class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold" role="status">{{ n | translate }}</p>
@@ -82,12 +82,12 @@ const PAGE_SIZE = 20;
         </div>
         @if (!creating()) {
           <label class="flex min-h-11 items-center gap-3 font-semibold">
-            <input type="checkbox" class="h-5 w-5 accent-[#D2001A]" formControlName="enabled" />
+            <input type="checkbox" class="h-5 w-5 accent-brand" formControlName="enabled" />
             {{ 'admin.users.enabled' | translate }}
           </label>
         }
         @if (formError(); as key) {
-          <p class="text-sm font-semibold text-brand-dark sm:col-span-2" role="alert">{{ key | translate }}</p>
+          <p class="text-sm font-semibold text-danger sm:col-span-2" role="alert">{{ key | translate }}</p>
         }
         <div class="flex gap-2 sm:col-span-2 sm:justify-end">
           <button type="button" class="btn-secondary" (click)="closeForm()">{{ 'admin.cancel' | translate }}</button>

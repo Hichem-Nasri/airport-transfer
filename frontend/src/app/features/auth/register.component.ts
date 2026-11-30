@@ -60,7 +60,7 @@ import { AuthService, homeFor } from '../../core/auth.service';
         </div>
 
         @if (error(); as key) {
-          <p class="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand-dark" role="alert">
+          <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">
             {{ key | translate }}
           </p>
         }
