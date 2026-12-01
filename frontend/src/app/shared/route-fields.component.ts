@@ -1,4 +1,4 @@
-import { Component, computed, input, model, signal } from '@angular/core';
+import { Component, computed, effect, input, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Airport } from '../core/catalog.service';
@@ -34,6 +34,7 @@ export interface RouteArea {
                             [terminal]="terminal()" (terminalChange)="terminal.set($event)" />
       </div>
 
+      @if (countryAreas().length > 1) {
       <div>
         <label class="field-label" [for]="idPrefix() + '-area'">{{ 'booking.fields.city' | translate }}</label>
         <select [id]="idPrefix() + '-area'" class="field-input" [name]="idPrefix() + '-area'"
@@ -44,6 +45,7 @@ export interface RouteArea {
           }
         </select>
       </div>
+      }
     </div>
   `
 })
@@ -51,7 +53,7 @@ export class RouteFieldsComponent {
   readonly airports = input.required<Airport[]>();
   readonly areas = input.required<RouteArea[]>();
   readonly idPrefix = input.required<string>();
-  readonly countries = input<string[]>(['TN']);
+  readonly countries = input<string[]>(['FR']);
   readonly showCountry = input(false);
   readonly defaultCountry = input<string | null>(null);
   readonly invalidAirport = input(false);
@@ -74,6 +76,18 @@ export class RouteFieldsComponent {
 
   readonly countryAirports = computed(() => this.airports().filter((a) => a.country === this.country()));
   readonly countryAreas = computed(() => this.areas().filter((a) => a.country === this.country()));
+
+  constructor() {
+    effect(
+      () => {
+        const only = this.countryAreas();
+        if (only.length === 1 && this.areaId() !== only[0].id) {
+          this.areaId.set(only[0].id);
+        }
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   chooseCountry(country: string): void {
     this.picked.set(country);

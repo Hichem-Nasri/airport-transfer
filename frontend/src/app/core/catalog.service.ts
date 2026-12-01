@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, map, shareReplay } from 'rxjs';
 import { Localized } from './localized';
 
 export interface Airport extends Localized {
@@ -32,13 +32,21 @@ export interface VehicleType extends Localized {
   maxPassengers: number;
 }
 
+export const ENABLED_COUNTRIES = ['FR'];
+
 /** Read-only public catalog, fetched once and cached. */
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
 
-  private readonly airports$ = this.http.get<Airport[]>('/api/public/airports').pipe(shareReplay(1));
-  private readonly zones$ = this.http.get<ZoneWithAreas[]>('/api/public/zones').pipe(shareReplay(1));
+  private readonly airports$ = this.http.get<Airport[]>('/api/public/airports').pipe(
+    map((list) => list.filter((a) => ENABLED_COUNTRIES.includes(a.country))),
+    shareReplay(1)
+  );
+  private readonly zones$ = this.http.get<ZoneWithAreas[]>('/api/public/zones').pipe(
+    map((list) => list.filter((z) => ENABLED_COUNTRIES.includes(z.country))),
+    shareReplay(1)
+  );
   private readonly vehicleTypes$ = this.http.get<VehicleType[]>('/api/public/vehicle-types').pipe(shareReplay(1));
 
   airports(): Observable<Airport[]> {

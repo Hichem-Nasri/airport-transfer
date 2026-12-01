@@ -17,7 +17,6 @@ import { LogoComponent } from './shared/logo.component';
     <header class="flex flex-wrap print:hidden items-center justify-between gap-4 px-6 py-5 md:px-12">
       <a routerLink="/" aria-label="HMS Shuttle"><app-logo /></a>
       <nav class="flex flex-wrap gap-7 text-[15px] font-semibold" [attr.aria-label]="'a11y.mainNav' | translate">
-        <a routerLink="/pack" class="inline-flex min-h-11 items-center rounded-xl bg-brand px-4 text-white hover:bg-brand-dark">{{ 'pack.nav' | translate }}</a>
         <a routerLink="/book" class="hover:text-brand">{{ 'nav.book' | translate }}</a>
         @if (auth.isLoggedIn()) {
           <a routerLink="/bookings" class="hover:text-brand">{{ 'nav.bookings' | translate }}</a>
@@ -35,6 +34,7 @@ import { LogoComponent } from './shared/logo.component';
         <a href="#" class="hover:text-brand">{{ 'nav.how' | translate }}</a>
       </nav>
       <div class="flex flex-wrap items-center gap-3">
+        @if (currency.available.length > 1) {
         <div class="flex rounded-full border border-brand-line bg-white p-1" role="group" [attr.aria-label]="'a11y.currency' | translate">
           @for (c of currency.available; track c) {
             <button
@@ -47,6 +47,7 @@ import { LogoComponent } from './shared/logo.component';
             >{{ c }}</button>
           }
         </div>
+        }
         <select
           class="min-h-11 rounded-xl border border-brand-line bg-white px-3 text-sm font-semibold"
           [attr.aria-label]="'a11y.language' | translate"

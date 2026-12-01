@@ -148,3 +148,7 @@ Airports can list terminals (`airports.terminals`, comma-separated, editable in 
 ## New theme (step 11g)
 
 Emerald and sand replace the red theme (tokens in `frontend/tailwind.config.js`). The vehicle step opens with a "Transfert privé · à partir de" card. Frontend only: `git pull`, then rebuild the frontend image.
+
+## France only (step 12)
+
+The public catalog is limited to French airports (`ENABLED_COUNTRIES` in `frontend/src/app/core/catalog.service.ts`), EUR is the only currency shown, and the Pack voyage is hidden. Frontend only: `git pull` and rebuild the frontend image.

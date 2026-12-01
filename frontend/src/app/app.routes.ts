@@ -17,10 +17,7 @@ export const routes: Routes = [
     path: 'book',
     loadComponent: () => import('./features/booking/booking-flow.component').then((m) => m.BookingFlowComponent)
   },
-  {
-    path: 'pack',
-    loadComponent: () => import('./features/pack/pack.component').then((m) => m.PackComponent)
-  },
+  { path: 'pack', redirectTo: 'book' },
   {
     path: 'bookings',
     canActivate: [authGuard],

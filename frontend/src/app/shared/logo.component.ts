@@ -14,7 +14,7 @@ import { Component } from '@angular/core';
       </svg>
       <div dir="ltr" class="text-start">
         <div class="text-[22px] font-extrabold leading-none tracking-tight">HMS <span class="text-brand">Shuttle</span></div>
-        <div class="mt-1 text-[10.5px] font-semibold tracking-[0.18em] text-muted">FRANCE · TUNISIE</div>
+        <div class="mt-1 text-[10.5px] font-semibold tracking-[0.18em] text-muted">AÉROPORTS DE FRANCE</div>
       </div>
     </div>
   `
