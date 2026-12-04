@@ -56,7 +56,7 @@ function tripTimes(zoneOf: (airportId: number | null) => string) {
     <form [formGroup]="form" (ngSubmit)="next()" novalidate class="space-y-6 pb-28">
       <app-trip-kind [kind]="kind()" (kindChange)="setKind($event)" />
 
-      <app-route-fields idPrefix="trip" [showTerminal]="false" [airports]="airports()" [areas]="areas()"
+      <app-route-fields idPrefix="trip" [airports]="airports()" [areas]="areas()"
                         [invalidAirport]="form.controls.airportId.touched && form.controls.airportId.invalid"
                         [invalidArea]="form.controls.areaId.touched && form.controls.areaId.invalid"
                         [airportId]="form.controls.airportId.value" (airportIdChange)="form.controls.airportId.setValue($event); form.controls.airportId.markAsTouched()"

@@ -41,7 +41,7 @@ type Preview =
           <app-trip-kind class="mt-4 block" [kind]="kind()" (kindChange)="setKind($event)" />
 
           <div class="mt-4 space-y-3">
-            <app-route-fields idPrefix="h" [showTerminal]="false" [airports]="airports()" [areas]="areas()"
+            <app-route-fields idPrefix="h" [airports]="airports()" [areas]="areas()"
                               [(airportId)]="airportId" [(terminal)]="terminal" [(areaId)]="areaId" />
 
             <div>

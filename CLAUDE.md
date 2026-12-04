@@ -86,6 +86,8 @@ The owner (Hichem) is an experienced Java Spring / Angular developer and writes 
 
 - Step 15 done (branch `feat/cdg-terminals`): migration `V18__cdg_terminals.sql`: CDG terminals are now 1F, 2C, 2F, 2G (the client's list; admins can edit them in the catalog, for instance to add 2A, 2B, 2D, 2E or Terminal 3). Existing bookings keep the terminal text they were saved with.
 
+- Step 16 done (branch `fix/terminal-and-currency`, frontend only): the terminal is chosen again in the airport picker (search step and home card), as the client asked, and no longer on the summary step; the payment step reads it from the trip. Customers see EUR and USD only (`CurrencyService.available`, switch visible again); TND stays the internal base currency and the customer receipt no longer shows the TND base amount.
+
 ## Product rules
 - **Coverage**: all of Tunisia, plus Paris (Orly ORY, Charles de Gaulle CDG, from step 11b). Tunisian airports: Tunis-Carthage (TUN), Monastir (MIR), Enfidha-Hammamet (NBE), Djerba-Zarzis (DJE), Sfax (SFA), Tozeur (TOE), Tabarka (TBJ), Gafsa (GAF). Airports are data, not code: admins can add more.
 - **Directions**: airport → address, address → airport, or round trip (two bookings linked by a shared group id).

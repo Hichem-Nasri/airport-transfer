@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { catchError, of, switchMap } from 'rxjs';
 import { BookingQuote, BookingService } from '../../core/booking.service';
-import { Airport, CatalogService, VehicleType } from '../../core/catalog.service';
+import { CatalogService, VehicleType } from '../../core/catalog.service';
 import { CurrencyService } from '../../core/currency.service';
 import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
@@ -28,18 +28,6 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
         <p class="rounded-2xl border border-brand-line bg-white p-4 font-semibold">
           {{ name(v) }} · {{ 'booking.vehicle.capacity' | translate: { min: v.minPassengers, max: v.maxPassengers } }}
         </p>
-      }
-
-      @if (terminals().length > 0) {
-        <div>
-          <label class="field-label" for="terminal">{{ 'booking.fields.terminal' | translate }}</label>
-          <select id="terminal" class="field-input" formControlName="terminal">
-            <option value="">{{ 'booking.terminalAny' | translate }}</option>
-            @for (t of terminals(); track t) {
-              <option [value]="t">{{ t }}</option>
-            }
-          </select>
-        </div>
       }
 
       <div>
@@ -115,14 +103,8 @@ export class DetailsStepComponent {
   readonly trip = this.draft.trip;
   readonly vehicle = computed(() => this.vehicleTypes().find((v) => v.id === this.draft.vehicleTypeId()) ?? null);
   readonly quote = signal<BookingQuote | null>(null);
-  private readonly airports = toSignal(this.catalog.airports(), { initialValue: [] as Airport[] });
-  readonly terminals = computed(() => {
-    const list = this.airports().find((x) => x.id === this.draft.trip()?.airportId)?.terminals;
-    return list ? list.split(',').map((t) => t.trim()).filter((t) => t.length > 0) : [];
-  });
 
   readonly form = inject(FormBuilder).nonNullable.group({
-    terminal: [this.draft.trip()?.terminal ?? ''],
     address: [this.draft.trip()?.address ?? '', [Validators.required, Validators.maxLength(500)]],
     flightNumber: ['', [Validators.required, Validators.pattern(FLIGHT_PATTERN)]],
     returnFlightNumber: ['', Validators.pattern(FLIGHT_PATTERN)],

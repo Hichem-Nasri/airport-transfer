@@ -74,9 +74,6 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
           <div class="mt-5 rounded-xl bg-brand-soft p-4">
             <p class="text-sm text-muted">{{ 'receipt.total' | translate }}</p>
             <p class="text-3xl font-extrabold">{{ money(b) }}</p>
-            @if (b.currency !== 'TND') {
-              <p class="mt-1 text-sm text-muted">{{ 'receipt.baseTnd' | translate: { amount: tnd(b) } }}</p>
-            }
             @if (b.paymentMethod === 'CASH' && b.paymentStatus === 'UNPAID') {
               <p class="mt-2 text-sm font-semibold">{{ 'receipt.cashNote' | translate }}</p>
             }
@@ -307,10 +304,6 @@ export class BookingDetailComponent {
 
   money(b: Booking): string {
     return formatMoney(b.amount, b.currency, this.lang.current());
-  }
-
-  tnd(b: Booking): string {
-    return formatMoney(b.priceTnd, 'TND', this.lang.current());
   }
 
   private airport(b: Booking): string {

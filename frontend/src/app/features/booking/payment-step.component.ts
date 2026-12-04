@@ -14,7 +14,6 @@ import { BookingDraftService } from './booking-draft.service';
 import { RouteSummaryComponent } from './route-summary.component';
 
 interface Details {
-  terminal: string;
   address: string;
   flightNumber: string;
   returnFlightNumber: string;
@@ -112,7 +111,7 @@ export class PaymentStepComponent {
       passengers: trip.passengers,
       luggageCount: v.luggageCount,
       vehicleTypeId,
-      terminal: v.terminal || undefined,
+      terminal: trip.terminal || undefined,
       currency: this.currency.current(),
       paymentMethod: 'CASH',
       flightNumber: v.flightNumber.trim(),
