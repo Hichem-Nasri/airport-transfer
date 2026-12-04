@@ -152,3 +152,7 @@ Emerald and sand replace the red theme (tokens in `frontend/tailwind.config.js`)
 ## France only (step 12)
 
 The public catalog is limited to French airports (`ENABLED_COUNTRIES` in `frontend/src/app/core/catalog.service.ts`), EUR is the only currency shown, and the Pack voyage is hidden. Frontend only: `git pull` and rebuild the frontend image.
+
+## Booking journey (step 13)
+
+`/book` has four steps: trip, vehicle, summary (terminal, address, flight, luggage), payment. Frontend only.

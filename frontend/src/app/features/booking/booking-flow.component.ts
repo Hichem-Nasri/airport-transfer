@@ -7,14 +7,15 @@ import { formatInZone } from '../../core/zoned-time';
 import { StepIndicatorComponent } from '../../shared/step-indicator.component';
 import { BookingDraftService } from './booking-draft.service';
 import { DetailsStepComponent } from './details-step.component';
+import { PaymentStepComponent } from './payment-step.component';
 import { TripStepComponent } from './trip-step.component';
 import { VehicleStepComponent } from './vehicle-step.component';
 
-/** The 3-step booking flow: trip → vehicle and price → details and confirmation. */
+/** The 4-step booking flow: trip, vehicle and price, summary, payment and confirmation. */
 @Component({
   selector: 'app-booking-flow',
   standalone: true,
-  imports: [RouterLink, TranslateModule, StepIndicatorComponent, TripStepComponent, VehicleStepComponent, DetailsStepComponent],
+  imports: [RouterLink, TranslateModule, StepIndicatorComponent, TripStepComponent, VehicleStepComponent, DetailsStepComponent, PaymentStepComponent],
   providers: [BookingDraftService],
   template: `
     <section class="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
@@ -44,6 +45,7 @@ import { VehicleStepComponent } from './vehicle-step.component';
             @case (1) { <app-trip-step /> }
             @case (2) { <app-vehicle-step /> }
             @case (3) { <app-details-step /> }
+            @case (4) { <app-payment-step /> }
           }
         </div>
       }
@@ -54,7 +56,7 @@ export class BookingFlowComponent {
   readonly draft = inject(BookingDraftService);
   private readonly lang = inject(LanguageService);
 
-  readonly labels = ['booking.steps.trip', 'booking.steps.vehicle', 'booking.steps.details'];
+  readonly labels = ['booking.steps.trip', 'booking.steps.vehicle', 'booking.steps.details', 'booking.steps.payment'];
 
   when(iso: string, timeZone: string): string {
     return formatInZone(iso, this.lang.current(), timeZone);
@@ -68,6 +70,7 @@ export class BookingFlowComponent {
     this.draft.created.set(null);
     this.draft.trip.set(null);
     this.draft.vehicleTypeId.set(null);
+    this.draft.details.set(null);
     this.draft.go(1);
   }
 }

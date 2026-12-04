@@ -202,7 +202,8 @@
     "steps": {
       "trip": "Trajet",
       "vehicle": "Véhicule et prix",
-      "details": "Détails et confirmation"
+      "details": "Récapitulatif",
+      "payment": "Paiement"
     },
     "directionLabel": "Sens du trajet",
     "direction": {
@@ -294,7 +295,8 @@
     },
     "privateTransfer": "Transfert privé",
     "privateTransferSub": "Chauffeur dédié, prix fixé à l’avance",
-    "fromPrice": "À partir de"
+    "fromPrice": "À partir de",
+    "payNow": "Payer"
   },
   "staff": {
     "title": "Gestion des réservations",

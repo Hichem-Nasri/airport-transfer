@@ -202,7 +202,8 @@
     "steps": {
       "trip": "الرحلة",
       "vehicle": "المركبة والسعر",
-      "details": "التفاصيل والتأكيد"
+      "details": "الملخص",
+      "payment": "الدفع"
     },
     "directionLabel": "اتجاه الرحلة",
     "direction": {
@@ -294,7 +295,8 @@
     },
     "privateTransfer": "نقل خاص",
     "privateTransferSub": "سائق مخصص وسعر محدد مسبقاً",
-    "fromPrice": "ابتداءً من"
+    "fromPrice": "ابتداءً من",
+    "payNow": "ادفع"
   },
   "staff": {
     "title": "إدارة الحجوزات",

@@ -29,7 +29,7 @@ export interface RouteArea {
       }
 
       <div>
-        <app-airport-picker [inputId]="idPrefix() + '-airport'" [airports]="countryAirports()" [invalid]="invalidAirport()"
+        <app-airport-picker [inputId]="idPrefix() + '-airport'" [airports]="countryAirports()" [invalid]="invalidAirport()" [showTerminal]="showTerminal()"
                             [airportId]="airportId()" (airportIdChange)="airportId.set($event)"
                             [terminal]="terminal()" (terminalChange)="terminal.set($event)" />
       </div>
@@ -55,6 +55,7 @@ export class RouteFieldsComponent {
   readonly idPrefix = input.required<string>();
   readonly countries = input<string[]>(['FR']);
   readonly showCountry = input(false);
+  readonly showTerminal = input(true);
   readonly defaultCountry = input<string | null>(null);
   readonly invalidAirport = input(false);
   readonly invalidArea = input(false);

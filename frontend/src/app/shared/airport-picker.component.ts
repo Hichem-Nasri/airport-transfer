@@ -18,7 +18,7 @@ import { localName } from '../core/localized';
         <option [ngValue]="a.id">{{ a.iataCode }} — {{ name(a) }}</option>
       }
     </select>
-    @if (terminals().length > 0) {
+    @if (showTerminal() && terminals().length > 0) {
       <label class="field-label mt-3" [for]="inputId() + '-terminal'">{{ 'booking.fields.terminal' | translate }}</label>
       <select [id]="inputId() + '-terminal'" class="field-input" [name]="inputId() + '-terminal'"
               [ngModel]="terminal()" (ngModelChange)="terminal.set($any($event))">
@@ -36,6 +36,7 @@ export class AirportPickerComponent {
   readonly airports = input.required<Airport[]>();
   readonly inputId = input.required<string>();
   readonly invalid = input(false);
+  readonly showTerminal = input(true);
   readonly airportId = model<number | null>(null);
   readonly terminal = model('');
 

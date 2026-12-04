@@ -3,7 +3,7 @@ import { BookingsCreated, Direction } from '../../core/booking.service';
 
 const DRAFT_KEY = 'hms.book.draft';
 
-export type Step = 1 | 2 | 3;
+export type Step = 1 | 2 | 3 | 4;
 
 /** What step 1 collects. The raw date and time fields are kept so the form can be restored on "back". */
 export interface TripDraft {
@@ -33,6 +33,8 @@ export class BookingDraftService {
   readonly step = signal<Step>(1);
   readonly trip = signal<TripDraft | null>(null);
   readonly vehicleTypeId = signal<number | null>(null);
+  /** Details validated on the summary step, used by the payment step. */
+  readonly details = signal<Record<string, unknown> | null>(null);
   readonly created = signal<BookingsCreated | null>(null);
   /** Details typed before the visitor was sent to create an account; applied once by the details step. */
   readonly pendingDetails = signal<Record<string, unknown> | null>(null);
@@ -65,7 +67,8 @@ export class BookingDraftService {
         this.trip.set(saved.trip);
         this.vehicleTypeId.set(saved.vehicleTypeId);
         this.pendingDetails.set(saved.details ?? null);
-        this.step.set(3);
+        this.details.set(saved.details ?? null);
+        this.step.set(saved.details ? 4 : 3);
       }
     } catch {
       // unreadable draft: ignore it

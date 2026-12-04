@@ -202,7 +202,8 @@
     "steps": {
       "trip": "Trip",
       "vehicle": "Vehicle and price",
-      "details": "Details and confirmation"
+      "details": "Summary",
+      "payment": "Payment"
     },
     "directionLabel": "Trip direction",
     "direction": {
@@ -294,7 +295,8 @@
     },
     "privateTransfer": "Private transfer",
     "privateTransferSub": "Dedicated driver, price fixed in advance",
-    "fromPrice": "From"
+    "fromPrice": "From",
+    "payNow": "Pay"
   },
   "staff": {
     "title": "Booking management",
