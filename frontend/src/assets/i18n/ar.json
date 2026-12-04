@@ -296,7 +296,8 @@
     "privateTransfer": "نقل خاص",
     "privateTransferSub": "سائق مخصص وسعر محدد مسبقاً",
     "fromPrice": "ابتداءً من",
-    "payNow": "ادفع"
+    "payNow": "ادفع",
+    "addressSuggestions": "اقتراحات العناوين"
   },
   "staff": {
     "title": "إدارة الحجوزات",

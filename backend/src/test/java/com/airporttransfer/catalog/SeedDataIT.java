@@ -20,7 +20,7 @@ class SeedDataIT extends AbstractIT {
 
     @Test
     void seedsTheAirportsVehicleTypesAndCurrencies() {
-        assertThat(count("SELECT count(*) FROM airports")).isEqualTo(10); // 8 in Tunisia, 2 in Paris
+        assertThat(count("SELECT count(*) FROM airports")).isEqualTo(12); // 8 in Tunisia, 4 in the Paris area
         assertThat(count("SELECT count(*) FROM airports WHERE iata_code IN ('TUN','MIR','NBE','DJE','SFA','TOE','TBJ','GAF')"))
             .isEqualTo(8);
         assertThat(count("SELECT count(*) FROM vehicle_types")).isEqualTo(5); // 3 for Tunisia, Eco and Eco Plus for France
@@ -66,7 +66,7 @@ class SeedDataIT extends AbstractIT {
     @Test
     void parisAirportsHaveTheClientsRealEuroPrices() {
         assertThat(count("SELECT count(*) FROM airports WHERE country = 'FR' AND time_zone = 'Europe/Paris'")).isEqualTo(2);
-        assertThat(count("SELECT count(*) FROM tariffs WHERE currency = 'EUR'")).isEqualTo(4);
+        assertThat(count("SELECT count(*) FROM tariffs WHERE currency = 'EUR'")).isEqualTo(12);
         assertThat(count("SELECT count(*) FROM tariffs t JOIN vehicle_types v ON v.id = t.vehicle_type_id "
             + "WHERE t.currency = 'EUR' AND t.is_demo = FALSE AND v.code = 'ECO' AND t.price = 150")).isEqualTo(2);
         assertThat(count("SELECT count(*) FROM tariffs t JOIN vehicle_types v ON v.id = t.vehicle_type_id "

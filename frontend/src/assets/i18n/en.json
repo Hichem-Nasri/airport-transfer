@@ -296,7 +296,8 @@
     "privateTransfer": "Private transfer",
     "privateTransferSub": "Dedicated driver, price fixed in advance",
     "fromPrice": "From",
-    "payNow": "Pay"
+    "payNow": "Pay",
+    "addressSuggestions": "Address suggestions"
   },
   "staff": {
     "title": "Booking management",

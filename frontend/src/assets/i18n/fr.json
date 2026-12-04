@@ -296,7 +296,8 @@
     "privateTransfer": "Transfert privé",
     "privateTransferSub": "Chauffeur dédié, prix fixé à l’avance",
     "fromPrice": "À partir de",
-    "payNow": "Payer"
+    "payNow": "Payer",
+    "addressSuggestions": "Suggestions d’adresse"
   },
   "staff": {
     "title": "Gestion des réservations",

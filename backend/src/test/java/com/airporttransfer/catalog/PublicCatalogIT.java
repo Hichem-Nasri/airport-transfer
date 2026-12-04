@@ -19,8 +19,8 @@ class PublicCatalogIT extends AbstractIT {
     void listsTheActiveAirports() throws Exception {
         mvc.perform(get("/api/public/airports"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(10))
-            .andExpect(jsonPath("$[0].iataCode").value("CDG")) // sorted by IATA code
+            .andExpect(jsonPath("$.length()").value(12))
+            .andExpect(jsonPath("$[0].iataCode").value("BVA")) // sorted by IATA code
             .andExpect(jsonPath("$[0].nameAr").isNotEmpty());
     }
 
@@ -39,8 +39,8 @@ class PublicCatalogIT extends AbstractIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(5))
             .andExpect(jsonPath("$[0].code").value("SEDAN"))
-            .andExpect(jsonPath("$[2].code").value("MINIBUS"))
-            .andExpect(jsonPath("$[2].maxPassengers").value(16));
+            .andExpect(jsonPath("$[1].code").value("MINIBUS"))
+            .andExpect(jsonPath("$[1].maxPassengers").value(16));
     }
 
     @Test

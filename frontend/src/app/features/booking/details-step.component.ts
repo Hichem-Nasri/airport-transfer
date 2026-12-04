@@ -9,6 +9,7 @@ import { CurrencyService } from '../../core/currency.service';
 import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
+import { AddressInputComponent } from '../../shared/address-input.component';
 import { StickyBarComponent } from '../../shared/sticky-bar.component';
 import { BookingDraftService } from './booking-draft.service';
 import { RouteSummaryComponent } from './route-summary.component';
@@ -18,7 +19,7 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
 @Component({
   selector: 'app-details-step',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteSummaryComponent],
+  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteSummaryComponent, AddressInputComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="next()" novalidate class="space-y-6 pb-28">
       <app-route-summary />
@@ -43,9 +44,8 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
 
       <div>
         <label class="field-label" for="address">{{ 'booking.fields.address' | translate }}</label>
-        <textarea id="address" rows="2" class="field-input py-2" formControlName="address" autocomplete="street-address"
-                  [attr.aria-invalid]="form.controls.address.touched && form.controls.address.invalid"
-                  aria-describedby="address-hint"></textarea>
+        <app-address-input inputId="address" [control]="form.controls.address"
+                           [invalid]="form.controls.address.touched && form.controls.address.invalid" />
         <p id="address-hint" class="mt-1 text-sm text-muted">{{ 'booking.hints.address' | translate }}</p>
         @if (form.controls.address.touched && form.controls.address.invalid) {
           <p class="field-error">{{ 'validation.required' | translate }}</p>

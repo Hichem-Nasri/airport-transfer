@@ -156,3 +156,7 @@ The public catalog is limited to French airports (`ENABLED_COUNTRIES` in `fronte
 ## Booking journey (step 13)
 
 `/book` has four steps: trip, vehicle, summary (terminal, address, flight, luggage), payment. Frontend only.
+
+## Beauvais, Disneyland, Van and address suggestions (step 14)
+
+Migration `V17` adds BVA, DLP and the Van for the Paris zone with DEMO prices: set the real ones in `/admin/tariffs`. The address field suggests addresses through the free `api-adresse.data.gouv.fr` service (France only, no key).
