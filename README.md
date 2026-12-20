@@ -177,3 +177,7 @@ A public "Suivre le vol" link (Flightradar24) next to each flight number for cus
 - Visitors can book without an account (name, e-mail, phone); the confirmation e-mail has a tracking link `/trip?ref=...&token=...` to view or cancel that booking. Guest accounts have no password; the person can claim the account with "Mot de passe oublié". An e-mail that already belongs to a real account must sign in.
 - Distance and duration per route come from the `route_estimates` table (estimates for the Paris zone; update them in SQL until an admin screen exists).
 - Passengers are split into adults, children and babies and luggage by size in the UI; the API still receives totals.
+
+## Step 20: one-way only in the UI
+
+The trip-type toggle is replaced by a direction line with a swap button. The API still supports round trips.

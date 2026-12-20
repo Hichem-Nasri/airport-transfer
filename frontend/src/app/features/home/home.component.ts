@@ -13,7 +13,7 @@ import { formatMoney } from '../../core/money';
 import { LuggagePickerComponent } from '../../shared/luggage-picker.component';
 import { PassengersPickerComponent } from '../../shared/passengers-picker.component';
 import { RouteFieldsComponent } from '../../shared/route-fields.component';
-import { TripKind, TripKindComponent } from '../../shared/trip-kind.component';
+import { DirectionSwapComponent } from '../../shared/direction-swap.component';
 import { todayInTunis } from '../../core/tunis-time';
 
 type Preview =
@@ -23,7 +23,7 @@ type Preview =
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslateModule, RouteFieldsComponent, TripKindComponent, PassengersPickerComponent, LuggagePickerComponent],
+  imports: [FormsModule, RouterLink, TranslateModule, RouteFieldsComponent, DirectionSwapComponent, PassengersPickerComponent, LuggagePickerComponent],
   template: `
     <section class="bg-brand-soft/60 px-4 pb-20 pt-10 sm:px-6 md:px-12 md:pb-28 md:pt-16">
       <div class="mx-auto grid w-full max-w-6xl items-start gap-10 lg:grid-cols-2">
@@ -50,7 +50,7 @@ type Preview =
               [attr.aria-label]="'home.card.title' | translate">
           <h2 class="text-xl font-extrabold">{{ 'home.card.title' | translate }}</h2>
 
-          <app-trip-kind class="mt-4 block" [kind]="kind()" (kindChange)="setKind($event)" />
+          <app-direction-swap class="mt-4 block" [(direction)]="direction" />
 
           <div class="mt-4 space-y-3">
             <app-route-fields idPrefix="h" [airports]="airports()" [areas]="areas()"
@@ -198,14 +198,6 @@ export class HomeComponent {
   readonly passengers = signal(1);
   readonly roundTrip = signal(false);
 
-  readonly kind = computed<TripKind>(() =>
-    this.roundTrip() ? 'ROUND' : this.direction() === 'ADDRESS_TO_AIRPORT' ? 'RETURN' : 'OUTBOUND'
-  );
-
-  setKind(kind: TripKind): void {
-    this.roundTrip.set(kind === 'ROUND');
-    this.direction.set(kind === 'RETURN' ? 'ADDRESS_TO_AIRPORT' : 'AIRPORT_TO_ADDRESS');
-  }
   readonly returnDate = signal('');
   readonly returnTime = signal('');
   readonly address = signal('');
