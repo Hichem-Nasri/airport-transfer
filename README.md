@@ -167,3 +167,7 @@ Migration `V17` adds BVA, DLP and the Van for the Paris zone with DEMO prices: s
 - `BookingDto.driver` (`fullName`, `phone`) is filled for the customer only while the trip is ASSIGNED or IN_PROGRESS. The booking detail page shows a WhatsApp button (`https://wa.me/<number>`, no WhatsApp Business API) and a call button. A French national number (10 digits starting with 0) is assumed to be +33.
 - Free cancellation: `BookingDto.freeCancellationUntil` and `cancellableByCustomer`. `cancellable` keeps meaning "legal for the status" (staff screens). After the deadline the customer gets 409 `CANCELLATION_TOO_LATE` and must contact us; staff can still cancel.
 - Not done: shared shuttle with per-seat price (needs the price grid and timetable), flight tracking (needs a flight-data provider and its key).
+
+## Step 18: flight link
+
+A public "Suivre le vol" link (Flightradar24) next to each flight number for customers, drivers and staff. It is only a link: no flight data is stored and the pickup time is never adjusted automatically.

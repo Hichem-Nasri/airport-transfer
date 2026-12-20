@@ -7,12 +7,13 @@ import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
 import { formatInZone } from '../../core/zoned-time';
+import { FlightLinkComponent } from '../../shared/flight-link.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 
 @Component({
   selector: 'app-driver-trips',
   standalone: true,
-  imports: [TranslateModule, StatusBadgeComponent],
+  imports: [TranslateModule, StatusBadgeComponent, FlightLinkComponent],
   template: `
     <section class="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
       <div class="flex items-center justify-between gap-3">
@@ -51,7 +52,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
               <dl class="mt-3 space-y-1 text-sm">
                 <div><dt class="inline text-muted">{{ 'booking.fields.address' | translate }} : </dt><dd class="inline font-semibold">{{ name(t.booking.zone) }} — {{ t.booking.address }}</dd></div>
                 @if (t.booking.flightNumber) {
-                  <div><dt class="inline text-muted">{{ 'booking.fields.flightNumber' | translate }} : </dt><dd class="inline font-semibold" dir="ltr">{{ t.booking.flightNumber }}</dd></div>
+                  <div><dt class="inline text-muted">{{ 'booking.fields.flightNumber' | translate }} : </dt><dd class="inline font-semibold"><span dir="ltr">{{ t.booking.flightNumber }}</span><app-flight-link [flight]="t.booking.flightNumber" /></dd></div>
                 }
                 <div><dt class="inline text-muted">{{ 'booking.fields.passengers' | translate }} / {{ 'booking.fields.luggage' | translate }} : </dt><dd class="inline font-semibold">{{ t.booking.passengers }} / {{ t.booking.luggageCount }}</dd></div>
                 @if (t.booking.notes) {

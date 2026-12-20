@@ -10,12 +10,13 @@ import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
 import { Person, StaffBooking, StaffService } from '../../core/staff.service';
 import { formatInZone } from '../../core/zoned-time';
+import { FlightLinkComponent } from '../../shared/flight-link.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 
 @Component({
   selector: 'app-staff-booking-detail',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslateModule, StatusBadgeComponent],
+  imports: [FormsModule, RouterLink, TranslateModule, StatusBadgeComponent, FlightLinkComponent],
   template: `
     <section class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <a routerLink="/staff/bookings" class="font-semibold text-brand hover:underline">← {{ 'staff.backToList' | translate }}</a>
@@ -42,7 +43,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
               <div><dt class="text-muted">{{ 'booking.fields.address' | translate }}</dt><dd class="font-semibold">{{ d.booking.address }}</dd></div>
               <div><dt class="text-muted">{{ 'staff.pickup' | translate }}</dt><dd class="font-semibold">{{ when(d.booking.pickupAt, d.booking.airport.timeZone) }}</dd></div>
               @if (d.booking.flightNumber) {
-                <div><dt class="text-muted">{{ 'booking.fields.flightNumber' | translate }}</dt><dd class="font-semibold" dir="ltr">{{ d.booking.flightNumber }}</dd></div>
+                <div><dt class="text-muted">{{ 'booking.fields.flightNumber' | translate }}</dt><dd class="font-semibold"><span dir="ltr">{{ d.booking.flightNumber }}</span><app-flight-link [flight]="d.booking.flightNumber" /></dd></div>
               }
               <div><dt class="text-muted">{{ 'booking.fields.passengers' | translate }} / {{ 'booking.fields.luggage' | translate }}</dt><dd class="font-semibold">{{ d.booking.passengers }} / {{ d.booking.luggageCount }} · {{ name(d.booking.vehicleType) }}</dd></div>
               @if (d.booking.notes) {

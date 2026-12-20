@@ -10,13 +10,14 @@ import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
 import { formatTunis, todayInTunis } from '../../core/tunis-time';
 import { TUNIS_ZONE, formatInZone, isoToLocalParts, localToIso } from '../../core/zoned-time';
+import { FlightLinkComponent } from '../../shared/flight-link.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 
 /** One booking: details, edit while PENDING or CONFIRMED, cancel, and a printable receipt. */
 @Component({
   selector: 'app-booking-detail',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslateModule, StatusBadgeComponent],
+  imports: [FlightLinkComponent, ReactiveFormsModule, RouterLink, TranslateModule, StatusBadgeComponent],
   template: `
     <section class="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
       <a routerLink="/bookings" class="text-sm font-semibold text-brand hover:underline print:hidden">‹ {{ 'bookings.title' | translate }}</a>
@@ -60,7 +61,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
             <dd class="font-semibold">{{ b.luggageCount }}</dd>
             @if (b.flightNumber) {
               <dt class="text-muted">{{ 'booking.fields.flightNumber' | translate }}</dt>
-              <dd class="font-semibold" dir="ltr">{{ b.flightNumber }}</dd>
+              <dd class="font-semibold"><span dir="ltr">{{ b.flightNumber }}</span><app-flight-link [flight]="b.flightNumber" /></dd>
             }
             @if (b.notes) {
               <dt class="text-muted">{{ 'booking.fields.notes' | translate }}</dt>
