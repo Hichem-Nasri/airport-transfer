@@ -181,3 +181,7 @@ A public "Suivre le vol" link (Flightradar24) next to each flight number for cus
 ## Step 20: one-way only in the UI
 
 The trip-type toggle is replaced by a direction line with a swap button. The API still supports round trips.
+
+## Step 21: hero image and terminal in the recap
+
+Home hero illustration (`frontend/src/assets/hero-paris.svg`) and a terminal drop-down in the trip recap on the summary step.

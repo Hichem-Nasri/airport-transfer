@@ -23,7 +23,7 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
   imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteSummaryComponent, AddressInputComponent, LuggagePickerComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="next()" novalidate class="space-y-6 pb-28">
-      <app-route-summary />
+      <app-route-summary [editTerminal]="true" />
 
       @if (vehicle(); as v) {
         <p class="rounded-2xl border border-brand-line bg-white p-4 font-semibold">

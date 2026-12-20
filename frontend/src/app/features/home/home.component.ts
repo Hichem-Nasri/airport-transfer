@@ -39,6 +39,8 @@ type Preview =
               </li>
             }
           </ul>
+          <img src="assets/hero-paris.svg" alt="" width="640" height="420"
+               class="mt-8 hidden aspect-[16/10] w-full max-w-xl rounded-3xl object-cover shadow-xl shadow-brand/10 sm:block" />
           <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
             <li>✓ {{ 'home.points.fixed' | translate }}</li>
             <li>✓ {{ 'home.points.meet' | translate }}</li>

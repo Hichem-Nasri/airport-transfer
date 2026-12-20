@@ -319,6 +319,9 @@
       "soon": "قريبا"
     },
     "summary": {
+      "from": "من",
+      "to": "إلى",
+      "selectTerminal": "اختر المحطة",
       "title": "ملخص الرحلة"
     },
     "done": {

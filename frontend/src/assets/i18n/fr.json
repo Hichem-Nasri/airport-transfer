@@ -319,6 +319,9 @@
       "soon": "bientôt disponible"
     },
     "summary": {
+      "from": "Départ",
+      "to": "Arrivée",
+      "selectTerminal": "Sélectionner un terminal",
       "title": "Récapitulatif du trajet"
     },
     "done": {

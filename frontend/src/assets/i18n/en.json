@@ -319,6 +319,9 @@
       "soon": "coming soon"
     },
     "summary": {
+      "from": "From",
+      "to": "To",
+      "selectTerminal": "Select a terminal",
       "title": "Trip summary"
     },
     "done": {
