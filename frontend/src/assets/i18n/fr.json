@@ -17,7 +17,7 @@
     "points": {
       "fixed": "Prix fixé à l’avance",
       "meet": "Accueil à l’arrivée",
-      "currency": "TND, EUR ou USD"
+      "currency": "EUR ou USD"
     },
     "card": {
       "title": "Réservez votre transfert",
