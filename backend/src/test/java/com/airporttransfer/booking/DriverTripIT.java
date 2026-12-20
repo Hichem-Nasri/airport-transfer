@@ -101,4 +101,46 @@ class DriverTripIT extends OperationsTestSupport {
         call("GET", token(account("customer", Role.CUSTOMER)), "/api/driver/trips", null).andExpect(status().isForbidden());
         call("GET", token(account("moderator", Role.MODERATOR)), "/api/driver/trips", null).andExpect(status().isForbidden());
     }
+
+    @Test
+    void customerSeesTheDriverOnlyWhileTheTripIsAssigned() throws Exception {
+        // Étant donné une réservation confirmée sans chauffeur
+        String customer = token(account("customer", Role.CUSTOMER));
+        User driver = account("driver", Role.DRIVER);
+        String staff = token(account("moderator", Role.MODERATOR));
+        long id = book(customer, IN_3_DAYS);
+        ok("POST", staff, "/api/staff/bookings/" + id + "/confirm", null);
+        assertThat(ok("GET", customer, "/api/bookings/" + id, null).get("driver").isNull()).isTrue();
+
+        // Quand un chauffeur est affecté
+        ok("POST", staff, "/api/staff/bookings/" + id + "/assign", "{\"driverId\":" + driver.getId() + "}");
+
+        // Alors le client voit son nom
+        JsonNode seen = ok("GET", customer, "/api/bookings/" + id, null).get("driver");
+        assertThat(seen.get("fullName").asText()).isEqualTo(driver.getFullName());
+
+        // Et il ne le voit plus une fois la course terminée
+        ok("POST", token(driver), "/api/driver/trips/" + id + "/start", null);
+        ok("POST", token(driver), "/api/driver/trips/" + id + "/complete", null);
+        assertThat(ok("GET", customer, "/api/bookings/" + id, null).get("driver").isNull()).isTrue();
+    }
+
+    @Test
+    void customerCannotCancelInsideTheFreeCancellationWindowButStaffCan() throws Exception {
+        // Étant donné une réservation dont la prise en charge est dans 5 heures
+        String customer = token(account("customer", Role.CUSTOMER));
+        String staff = token(account("moderator", Role.MODERATOR));
+        long id = book(customer, Instant.now().plus(5, ChronoUnit.HOURS));
+        JsonNode before = ok("GET", customer, "/api/bookings/" + id, null);
+        assertThat(before.get("cancellable").asBoolean()).isTrue();
+        assertThat(before.get("cancellableByCustomer").asBoolean()).isFalse();
+
+        // Quand le client essaie d'annuler
+        call("POST", customer, "/api/bookings/" + id + "/cancel", null)
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CANCELLATION_TOO_LATE"));
+
+        // Alors seul le personnel peut annuler
+        ok("POST", staff, "/api/staff/bookings/" + id + "/cancel", null);
+        assertThat(ok("GET", customer, "/api/bookings/" + id, null).get("status").asText()).isEqualTo("CANCELLED");
+    }
 }

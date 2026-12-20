@@ -27,6 +27,7 @@ Environment variables:
 |---|---|---|
 | `JWT_SECRET` | dev-only value | 32+ characters. The `prod` profile refuses to start with the dev default |
 | `JWT_EXPIRATION_MINUTES` | `120` | Token lifetime |
+| `FREE_CANCELLATION_HOURS` | `24` | A customer can cancel on their own until this many hours before pickup (409 `CANCELLATION_TOO_LATE` after); staff are not bound. The web app's payment step shows 24 h (`FREE_CANCELLATION_HOURS` in `core/booking.service.ts`): change both if you change the value |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | empty | Creates the first admin at startup if that e-mail does not exist (password 8+ characters). An existing account is never modified |
 
 Frontend: `/login`, `/register`, `/account` (guarded). The token is stored in `localStorage`; the interceptor adds it to `/api/**` calls and logs out on a 401.
@@ -160,3 +161,9 @@ The public catalog is limited to French airports (`ENABLED_COUNTRIES` in `fronte
 ## Beauvais, Disneyland, Van and address suggestions (step 14)
 
 Migration `V17` adds BVA, DLP and the Van for the Paris zone with DEMO prices: set the real ones in `/admin/tariffs`. The address field suggests addresses through the free `api-adresse.data.gouv.fr` service (France only, no key).
+
+## Step 17: driver contact and free cancellation
+
+- `BookingDto.driver` (`fullName`, `phone`) is filled for the customer only while the trip is ASSIGNED or IN_PROGRESS. The booking detail page shows a WhatsApp button (`https://wa.me/<number>`, no WhatsApp Business API) and a call button. A French national number (10 digits starting with 0) is assumed to be +33.
+- Free cancellation: `BookingDto.freeCancellationUntil` and `cancellableByCustomer`. `cancellable` keeps meaning "legal for the status" (staff screens). After the deadline the customer gets 409 `CANCELLATION_TOO_LATE` and must contact us; staff can still cancel.
+- Not done: shared shuttle with per-seat price (needs the price grid and timetable), flight tracking (needs a flight-data provider and its key).

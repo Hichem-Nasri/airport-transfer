@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Localized } from './localized';
 
+export const FREE_CANCELLATION_HOURS = 24;
+
 export type Direction = 'AIRPORT_TO_ADDRESS' | 'ADDRESS_TO_AIRPORT';
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 export type PaymentMethod = 'CASH' | 'CARD';
@@ -78,6 +80,9 @@ export interface Booking {
   cancellable: boolean;
   editable: boolean;
   createdAt: string;
+  freeCancellationUntil: string;
+  cancellableByCustomer: boolean;
+  driver: { fullName: string; phone: string | null } | null;
 }
 
 /** The practical details a customer may change while a booking is PENDING or CONFIRMED. */

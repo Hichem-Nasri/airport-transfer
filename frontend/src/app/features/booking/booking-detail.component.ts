@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { errorKey } from '../../core/api-error';
 import { Booking, BookingService } from '../../core/booking.service';
+import { telUrl, whatsappUrl } from '../../core/whatsapp';
 import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
@@ -83,6 +84,21 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
           </div>
         </article>
 
+        @if (b.driver; as d) {
+          <section class="mt-4 rounded-2xl border border-brand-line bg-white p-5 print:hidden" aria-labelledby="driver-title">
+            <h2 id="driver-title" class="text-sm font-semibold text-muted">{{ 'bookings.driverTitle' | translate }}</h2>
+            <p class="mt-1 text-lg font-extrabold">{{ d.fullName }}</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              @if (whatsapp(d.phone); as link) {
+                <a class="btn-primary" [href]="link" target="_blank" rel="noopener noreferrer">{{ 'bookings.whatsapp' | translate }}</a>
+              }
+              @if (tel(d.phone); as link) {
+                <a class="btn-secondary" [href]="link">{{ 'bookings.callDriver' | translate }}</a>
+              }
+            </div>
+          </section>
+        }
+
         @if (saved()) {
           <p class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold print:hidden" role="status">{{ 'booking.edit.saved' | translate }}</p>
         }
@@ -145,10 +161,15 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
           @if (b.editable && !editing()) {
             <button type="button" class="btn-secondary" (click)="startEdit(b)">{{ 'booking.edit.open' | translate }}</button>
           }
-          @if (b.cancellable && !confirming()) {
+          @if (b.cancellableByCustomer && !confirming()) {
             <button type="button" class="btn-secondary" (click)="confirming.set(true)">{{ 'bookings.cancel' | translate }}</button>
           }
         </div>
+        @if (b.cancellableByCustomer) {
+          <p class="mt-3 text-sm text-muted print:hidden">{{ 'bookings.freeUntil' | translate: { date: when(b.freeCancellationUntil, b.airport.timeZone) } }}</p>
+        } @else if (b.cancellable) {
+          <p class="mt-3 text-sm font-semibold print:hidden">{{ 'bookings.cancelClosed' | translate }}</p>
+        }
 
         @if (confirming()) {
           <div class="mt-3 rounded-xl bg-brand-soft p-3 print:hidden" role="alertdialog" [attr.aria-label]="'bookings.cancelConfirm' | translate">
@@ -276,6 +297,14 @@ export class BookingDetailComponent {
         this.error.set(errorKey(e));
       }
     });
+  }
+
+  whatsapp(phone: string | null): string | null {
+    return whatsappUrl(phone);
+  }
+
+  tel(phone: string | null): string | null {
+    return telUrl(phone);
   }
 
   print(): void {

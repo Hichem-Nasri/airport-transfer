@@ -63,7 +63,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
               <p class="mt-3 text-lg font-extrabold">{{ money(b) }}</p>
               <a [routerLink]="['/bookings', b.id]" class="btn-secondary mt-3 me-2">{{ 'bookings.details' | translate }}</a>
 
-              @if (b.cancellable) {
+              @if (b.cancellableByCustomer) {
                 @if (confirming() === b.id) {
                   <div class="mt-3 rounded-xl bg-brand-soft p-3" role="alertdialog" [attr.aria-label]="'bookings.cancelConfirm' | translate">
                     <p class="text-sm font-semibold">{{ 'bookings.cancelConfirm' | translate }}</p>

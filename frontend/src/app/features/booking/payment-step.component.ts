@@ -5,7 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { catchError, of, switchMap } from 'rxjs';
 import { errorKey } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
-import { BookingQuote, BookingService, CreateBookingRequest } from '../../core/booking.service';
+import { BookingQuote, BookingService, CreateBookingRequest, FREE_CANCELLATION_HOURS } from '../../core/booking.service';
 import { CurrencyService } from '../../core/currency.service';
 import { LanguageService } from '../../core/language.service';
 import { formatMoney } from '../../core/money';
@@ -43,6 +43,8 @@ interface Details {
         </div>
       </fieldset>
 
+      <p class="text-sm text-muted">{{ 'bookings.policy' | translate: { hours: freeCancellationHours } }}</p>
+
       @if (error(); as key) {
         <p class="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ key | translate }}</p>
       }
@@ -67,6 +69,7 @@ export class PaymentStepComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly draft = inject(BookingDraftService);
+  readonly freeCancellationHours = FREE_CANCELLATION_HOURS;
 
   readonly quote = signal<BookingQuote | null>(null);
   readonly loading = signal(false);

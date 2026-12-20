@@ -47,12 +47,13 @@ public class BookingService {
     private final UserService users;
     private final ApplicationEventPublisher events;
     private final BookingStatusService statuses;
+    private final CancellationPolicy cancellation;
 
     public BookingService(BookingRepository bookings, AirportRepository airports, ZoneRepository zones,
                           VehicleTypeRepository vehicleTypes, BookingPricingService pricing,
                           BookingWorkflowService workflow, ReferenceGenerator references, BookingMapper mapper,
                           UserService users, ApplicationEventPublisher events,
-                          BookingStatusService statuses) {
+                          BookingStatusService statuses, CancellationPolicy cancellation) {
         this.bookings = bookings;
         this.airports = airports;
         this.zones = zones;
@@ -64,6 +65,7 @@ public class BookingService {
         this.users = users;
         this.events = events;
         this.statuses = statuses;
+        this.cancellation = cancellation;
     }
 
     @Transactional
@@ -221,6 +223,11 @@ public class BookingService {
     @Transactional
     public BookingDto cancel(Long customerId, Long id) {
         Booking booking = findMine(customerId, id);
+        if (statuses.canTransition(booking.getStatus(), BookingStatus.CANCELLED)
+            && !cancellation.isFree(booking, Instant.now())) {
+            throw ApiException.conflict("CANCELLATION_TOO_LATE",
+                "Free cancellation is over; contact us to cancel this booking");
+        }
         workflow.changeStatus(booking, BookingStatus.CANCELLED, new Actor(customerId, Role.CUSTOMER), null);
         return mapper.toDto(booking);
     }

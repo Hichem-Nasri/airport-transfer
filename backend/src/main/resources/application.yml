@@ -39,6 +39,9 @@ management:
         include: health,info
 
 app:
+  booking:
+    # A customer can cancel on their own until this many hours before the pickup; later, staff must do it.
+    free-cancellation-hours: ${FREE_CANCELLATION_HOURS:24}
   # Base URL of the web app, used in e-mailed links (password reset).
   public-url: ${PUBLIC_URL:http://localhost:4200}
   cors:

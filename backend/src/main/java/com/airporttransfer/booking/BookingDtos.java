@@ -95,7 +95,12 @@ public final class BookingDtos {
         Instant pickupAt, int passengers, int luggageCount, VehicleTypeSummary vehicleType, String notes,
         BigDecimal priceTnd, String currency, BigDecimal exchangeRate, BigDecimal amount, boolean priceDemo,
         PaymentMethod paymentMethod, PaymentStatus paymentStatus, boolean cancellable, boolean editable,
-        String terminal, Instant createdAt) {
+        String terminal, Instant createdAt, Instant freeCancellationUntil, boolean cancellableByCustomer,
+        DriverSummary driver) {
+    }
+
+    /** The assigned driver as the customer sees them (only while the trip is ASSIGNED or IN_PROGRESS). */
+    public record DriverSummary(String fullName, String phone) {
     }
 
     /**
