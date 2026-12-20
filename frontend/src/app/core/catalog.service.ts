@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, shareReplay } from 'rxjs';
+import { Observable, catchError, map, of, shareReplay } from 'rxjs';
 import { Localized } from './localized';
 
 export interface Airport extends Localized {
@@ -32,6 +32,11 @@ export interface VehicleType extends Localized {
   maxPassengers: number;
 }
 
+export interface RouteEstimate {
+  distanceKm: number;
+  durationMinutes: number;
+}
+
 export const ENABLED_COUNTRIES = ['FR'];
 
 /** Read-only public catalog, fetched once and cached. */
@@ -55,6 +60,11 @@ export class CatalogService {
 
   zones(): Observable<ZoneWithAreas[]> {
     return this.zones$;
+  }
+
+  routeEstimate(airportId: number, zoneId: number): Observable<RouteEstimate | null> {
+    const params = new HttpParams().set('airportId', airportId).set('zoneId', zoneId);
+    return this.http.get<RouteEstimate>('/api/public/route-estimate', { params }).pipe(catchError(() => of(null)));
   }
 
   vehicleTypes(): Observable<VehicleType[]> {

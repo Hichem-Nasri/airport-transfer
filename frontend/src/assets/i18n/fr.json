@@ -12,6 +12,7 @@
     "admin": "Administration"
   },
   "home": {
+    "quick": "Aéroports et lieux de prise en charge",
     "cta": "Réserver un transfert",
     "points": {
       "fixed": "Prix fixé à l’avance",
@@ -130,6 +131,8 @@
     "range": "Entre {{min}} et {{max}}."
   },
   "errors": {
+    "ACCOUNT_EXISTS": "Un compte existe déjà avec cet e-mail : connectez-vous pour réserver.",
+    "CANCELLATION_TOO_LATE": "L’annulation gratuite est terminée : contactez-nous pour annuler cette réservation.",
     "INVALID_CREDENTIALS": "E-mail ou mot de passe incorrect.",
     "EMAIL_ALREADY_USED": "Un compte existe déjà avec cet e-mail.",
     "VALIDATION_FAILED": "Certains champs sont invalides.",
@@ -186,6 +189,13 @@
     "COMPLETED": "Terminée",
     "CANCELLED": "Annulée"
   },
+  "trip": {
+    "back": "Retour à l’accueil",
+    "title": "Mon trajet",
+    "intro": "Retrouvez votre réservation avec le lien reçu par e-mail.",
+    "missing": "Lien incomplet : ouvrez le lien de votre e-mail de confirmation.",
+    "cancelled": "Réservation annulée."
+  },
   "bookings": {
     "title": "Mes réservations",
     "empty": "Vous n’avez pas encore de réservation.",
@@ -205,6 +215,46 @@
     "details": "Détails et reçu"
   },
   "booking": {
+    "pick": "Choisir",
+    "estimate": "≈ {{duration}} · {{km}} km",
+    "arrival": "arrivée vers {{time}}",
+    "pax": {
+      "summary": "{{count}} passager(s)",
+      "adult": "Adultes",
+      "adultHint": "12 ans et plus",
+      "child": "Enfants",
+      "childHint": "de 2 à 11 ans",
+      "baby": "Bébés",
+      "babyHint": "moins de 2 ans",
+      "done": "Valider"
+    },
+    "bags": {
+      "title": "Bagages transportés",
+      "summary": "{{count}} bagage(s)",
+      "cabin": "Sac à main",
+      "cabinHint": "max 40 × 30 × 20 cm",
+      "small": "Petite valise",
+      "smallHint": "max 55 × 35 × 25 cm",
+      "medium": "Valise moyenne",
+      "mediumHint": "max 90 × 70 × 35 cm",
+      "large": "Grande valise",
+      "largeHint": "max 120 × 90 × 40 cm",
+      "max": "Max : {{n}}",
+      "done": "Valider",
+      "close": "Fermer"
+    },
+    "guest": {
+      "title": "Vos coordonnées",
+      "note": "Pas besoin de compte : vous recevez un lien de suivi par e-mail.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "login": "Se connecter",
+      "doneText": "Un e-mail avec votre lien de suivi vous a été envoyé.",
+      "track": "Suivre ma réservation"
+    },
     "title": "Réservation",
     "steps": {
       "trip": "Trajet",

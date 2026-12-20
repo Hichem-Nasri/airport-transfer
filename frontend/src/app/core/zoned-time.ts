@@ -66,6 +66,10 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
 }
 
 /** Shows a UTC instant in the zone, e.g. "1 déc. 2026, 11:30". */
+export function formatTimeInZone(iso: string, lang: Lang, timeZone: string): string {
+  return new Intl.DateTimeFormat(LOCALES[lang], { timeZone, timeStyle: 'short' }).format(new Date(iso));
+}
+
 export function formatInZone(iso: string, lang: Lang, timeZone: string): string {
   return new Intl.DateTimeFormat(LOCALES[lang], { timeZone, dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(iso)

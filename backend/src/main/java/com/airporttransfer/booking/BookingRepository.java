@@ -24,6 +24,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
     @EntityGraph(attributePaths = {"airport", "zone", "vehicleType"})
     Optional<Booking> findByIdAndCustomerId(Long id, Long customerId);
 
+    @EntityGraph(attributePaths = {"airport", "zone", "vehicleType"})
+    Optional<Booking> findByReference(String reference);
+
     /** Staff list: filtered, paginated, with the display relations loaded in the same query. */
     @Override
     @EntityGraph(attributePaths = {"airport", "zone", "vehicleType"})

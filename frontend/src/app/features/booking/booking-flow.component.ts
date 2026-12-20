@@ -23,17 +23,26 @@ import { VehicleStepComponent } from './vehicle-step.component';
         <div class="rounded-2xl border border-brand-line bg-white p-6" role="status">
           <h1 class="text-2xl font-extrabold">{{ 'booking.done.title' | translate }}</h1>
           <p class="mt-2 text-muted">{{ 'booking.done.text' | translate }}</p>
+          @if (isGuest()) {
+            <p class="mt-2 font-semibold">{{ 'booking.guest.doneText' | translate }}</p>
+          }
           <ul class="mt-5 space-y-3">
             @for (b of created.bookings; track b.id) {
               <li class="rounded-xl bg-brand-soft p-4">
                 <p class="text-sm text-muted">{{ 'booking.direction.' + b.direction | translate }}</p>
                 <p class="text-xl font-extrabold tracking-wide" dir="ltr">{{ b.reference }}</p>
                 <p class="text-sm">{{ when(b.pickupAt, b.airport.timeZone) }} · {{ money(b.amount, b.currency) }}</p>
+                @if (draft.guestTokens()[b.reference]; as token) {
+                  <a class="mt-2 inline-block font-semibold text-brand hover:underline" routerLink="/trip"
+                     [queryParams]="{ ref: b.reference, token: token }">{{ 'booking.guest.track' | translate }}</a>
+                }
               </li>
             }
           </ul>
           <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a routerLink="/bookings" class="btn-primary">{{ 'booking.done.viewAll' | translate }}</a>
+            @if (!isGuest()) {
+              <a routerLink="/bookings" class="btn-primary">{{ 'booking.done.viewAll' | translate }}</a>
+            }
             <button type="button" class="btn-secondary" (click)="another()">{{ 'booking.done.another' | translate }}</button>
           </div>
         </div>
@@ -66,7 +75,12 @@ export class BookingFlowComponent {
     return formatMoney(amount, currency, this.lang.current());
   }
 
+  isGuest(): boolean {
+    return Object.keys(this.draft.guestTokens()).length > 0;
+  }
+
   another(): void {
+    this.draft.guestTokens.set({});
     this.draft.created.set(null);
     this.draft.trip.set(null);
     this.draft.vehicleTypeId.set(null);

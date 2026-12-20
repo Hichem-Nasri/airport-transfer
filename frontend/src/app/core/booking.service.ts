@@ -94,6 +94,18 @@ export interface UpdateBookingRequest {
   notes: string;
 }
 
+export interface GuestBookingRequest {
+  fullName: string;
+  email: string;
+  phone: string;
+  booking: CreateBookingRequest;
+}
+
+export interface GuestBookingsCreated {
+  groupId: string | null;
+  bookings: { booking: Booking; accessToken: string }[];
+}
+
 export interface BookingsCreated {
   groupId: string | null;
   bookings: Booking[];
@@ -115,6 +127,18 @@ export class BookingService {
 
   create(request: CreateBookingRequest): Observable<BookingsCreated> {
     return this.http.post<BookingsCreated>('/api/bookings', request);
+  }
+
+  createAsGuest(request: GuestBookingRequest): Observable<GuestBookingsCreated> {
+    return this.http.post<GuestBookingsCreated>('/api/public/guest-bookings', request);
+  }
+
+  trip(reference: string, token: string): Observable<Booking> {
+    return this.http.get<Booking>(`/api/public/trips/${encodeURIComponent(reference)}`, { params: { token } });
+  }
+
+  cancelTrip(reference: string, token: string): Observable<Booking> {
+    return this.http.post<Booking>(`/api/public/trips/${encodeURIComponent(reference)}/cancel`, {}, { params: { token } });
   }
 
   mine(): Observable<Booking[]> {

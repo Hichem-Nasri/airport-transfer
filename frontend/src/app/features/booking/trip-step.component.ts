@@ -9,6 +9,7 @@ import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { todayInTunis } from '../../core/tunis-time';
 import { TUNIS_ZONE, localToIso } from '../../core/zoned-time';
+import { PassengersPickerComponent } from '../../shared/passengers-picker.component';
 import { RouteFieldsComponent } from '../../shared/route-fields.component';
 import { TripKind, TripKindComponent } from '../../shared/trip-kind.component';
 import { StickyBarComponent } from '../../shared/sticky-bar.component';
@@ -51,7 +52,7 @@ function tripTimes(zoneOf: (airportId: number | null) => string) {
 @Component({
   selector: 'app-trip-step',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteFieldsComponent, TripKindComponent],
+  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteFieldsComponent, TripKindComponent, PassengersPickerComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="next()" novalidate class="space-y-6 pb-28">
       <app-trip-kind [kind]="kind()" (kindChange)="setKind($event)" />
@@ -108,16 +109,9 @@ function tripTimes(zoneOf: (airportId: number | null) => string) {
       }
 
       <div>
-        <label class="field-label" for="passengers">{{ 'booking.fields.passengers' | translate }}</label>
-        <div class="mt-1 flex items-center gap-3">
-          <button type="button" class="btn-secondary w-11 px-0 text-xl" (click)="step(-1)"
-                  [attr.aria-label]="'booking.fewer' | translate" [disabled]="form.controls.passengers.value <= 1">−</button>
-          <input id="passengers" type="number" inputmode="numeric" min="1" [max]="maxPassengers()"
-                 class="field-input mt-0 w-20 text-center" formControlName="passengers" />
-          <button type="button" class="btn-secondary w-11 px-0 text-xl" (click)="step(1)"
-                  [attr.aria-label]="'booking.more' | translate"
-                  [disabled]="form.controls.passengers.value >= maxPassengers()">+</button>
-        </div>
+        <span class="field-label" id="passengers-label">{{ 'booking.fields.passengers' | translate }}</span>
+        <app-passengers-picker [total]="form.controls.passengers.value" [max]="maxPassengers()"
+                               (totalChange)="form.controls.passengers.setValue($event)" />
         @if (form.controls.passengers.invalid) {
           <p class="field-error">{{ 'validation.range' | translate: { min: 1, max: maxPassengers() } }}</p>
         }

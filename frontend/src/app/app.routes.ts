@@ -19,6 +19,10 @@ export const routes: Routes = [
   },
   { path: 'pack', redirectTo: 'book' },
   {
+    path: 'trip',
+    loadComponent: () => import('./features/booking/guest-trip.component').then((m) => m.GuestTripComponent)
+  },
+  {
     path: 'bookings',
     canActivate: [authGuard],
     loadComponent: () => import('./features/booking/bookings.component').then((m) => m.BookingsComponent)

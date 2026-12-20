@@ -36,6 +36,9 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    @Column(nullable = false)
+    private boolean guest;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -97,5 +100,15 @@ public class User {
 
     public void changePasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+        this.guest = false;
+    }
+
+    /** A guest account was created by a booking without sign-up; it has no usable password until it is claimed. */
+    public boolean isGuest() {
+        return guest;
+    }
+
+    public void markGuest() {
+        this.guest = true;
     }
 }

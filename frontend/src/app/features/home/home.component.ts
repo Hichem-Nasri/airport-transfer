@@ -10,6 +10,8 @@ import { CurrencyService } from '../../core/currency.service';
 import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
+import { LuggagePickerComponent } from '../../shared/luggage-picker.component';
+import { PassengersPickerComponent } from '../../shared/passengers-picker.component';
 import { RouteFieldsComponent } from '../../shared/route-fields.component';
 import { TripKind, TripKindComponent } from '../../shared/trip-kind.component';
 import { todayInTunis } from '../../core/tunis-time';
@@ -21,12 +23,22 @@ type Preview =
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslateModule, RouteFieldsComponent, TripKindComponent],
+  imports: [FormsModule, RouterLink, TranslateModule, RouteFieldsComponent, TripKindComponent, PassengersPickerComponent, LuggagePickerComponent],
   template: `
     <section class="bg-brand-soft/60 px-4 pb-20 pt-10 sm:px-6 md:px-12 md:pb-28 md:pt-16">
       <div class="mx-auto grid w-full max-w-6xl items-start gap-10 lg:grid-cols-2">
         <div>
           <h1 class="text-3xl font-extrabold leading-tight md:text-5xl">{{ 'home.tagline' | translate }}</h1>
+          <ul class="mt-6 flex flex-wrap gap-2" [attr.aria-label]="'home.quick' | translate">
+            @for (a of airports(); track a.id) {
+              <li>
+                <button type="button" class="min-h-11 rounded-full border px-4 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        [class.border-brand]="airportId() === a.id" [class.bg-brand]="airportId() === a.id"
+                        [class.text-white]="airportId() === a.id" [class.border-brand-line]="airportId() !== a.id"
+                        [class.bg-white]="airportId() !== a.id" (click)="airportId.set(a.id)">{{ airportName(a) }}</button>
+              </li>
+            }
+          </ul>
           <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
             <li>✓ {{ 'home.points.fixed' | translate }}</li>
             <li>✓ {{ 'home.points.meet' | translate }}</li>
@@ -71,20 +83,12 @@ type Preview =
               </div>
             }
             <div>
-              <label class="field-label" for="h-pax">{{ 'booking.fields.passengers' | translate }}</label>
-              <div class="mt-1 flex items-center gap-3">
-                <button type="button" class="btn-secondary w-11 px-0 text-xl" (click)="step(-1)"
-                        [attr.aria-label]="'booking.fewer' | translate" [disabled]="passengers() <= 1">−</button>
-                <input id="h-pax" name="passengers" type="number" min="1" [max]="maxPassengers()" inputmode="numeric"
-                       class="field-input mt-0 w-20 text-center" [ngModel]="passengers()" (ngModelChange)="setPassengers($event)" />
-                <button type="button" class="btn-secondary w-11 px-0 text-xl" (click)="step(1)"
-                        [attr.aria-label]="'booking.more' | translate" [disabled]="passengers() >= maxPassengers()">+</button>
-              </div>
+              <span class="field-label">{{ 'booking.fields.passengers' | translate }}</span>
+              <app-passengers-picker [total]="passengers()" [max]="maxPassengers()" (totalChange)="setPassengers($event)" />
             </div>
             <div>
-              <label class="field-label" for="h-bags">{{ 'booking.fields.luggage' | translate }}</label>
-              <input id="h-bags" name="luggage" type="number" min="0" max="100" inputmode="numeric" class="field-input"
-                     [ngModel]="luggage()" (ngModelChange)="setLuggage($event)" />
+              <span class="field-label">{{ 'booking.fields.luggage' | translate }}</span>
+              <app-luggage-picker [total]="luggage()" (totalChange)="setLuggage($event)" />
             </div>
           </div>
 

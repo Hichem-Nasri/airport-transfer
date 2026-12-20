@@ -1,13 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { catchError, combineLatest, forkJoin, map, of, switchMap } from 'rxjs';
 import { BookingQuote, BookingService } from '../../core/booking.service';
-import { CatalogService, VehicleType } from '../../core/catalog.service';
+import { CatalogService, RouteEstimate, VehicleType } from '../../core/catalog.service';
 import { CurrencyService } from '../../core/currency.service';
 import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
+import { formatTimeInZone } from '../../core/zoned-time';
 import { StickyBarComponent } from '../../shared/sticky-bar.component';
 import { BookingDraftService } from './booking-draft.service';
 import { RouteSummaryComponent } from './route-summary.component';
@@ -40,6 +41,7 @@ type QuoteState = { status: 'loading' } | { status: 'ok'; quote: BookingQuote } 
 
       <div role="radiogroup" [attr.aria-label]="'booking.steps.vehicle' | translate" class="space-y-3">
         @for (v of visibleVehicles(); track v.id) {
+          <div class="space-y-2">
           <button type="button" role="radio"
                   class="block w-full rounded-2xl border-2 bg-white p-4 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   [class.border-brand]="draft.vehicleTypeId() === v.id"
@@ -76,7 +78,14 @@ type QuoteState = { status: 'loading' } | { status: 'ok'; quote: BookingQuote } 
                 }
               </span>
             </span>
+            @if (estimateLine(); as line) {
+              <span class="mt-3 block border-t border-brand-line pt-2 text-sm font-semibold">{{ line }}</span>
+            }
           </button>
+          <button type="button" class="btn-primary w-full" [disabled]="!selectable(v)" (click)="choose(v)">
+            {{ 'booking.pick' | translate }}
+          </button>
+          </div>
         }
       </div>
 
@@ -110,6 +119,7 @@ export class VehicleStepComponent {
   private readonly catalog = inject(CatalogService);
   private readonly currency = inject(CurrencyService);
   private readonly lang = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
   readonly draft = inject(BookingDraftService);
 
   readonly vehicleTypes = toSignal(this.catalog.vehicleTypes(), { initialValue: [] as VehicleType[] });
@@ -126,6 +136,24 @@ export class VehicleStepComponent {
       .filter((l): l is NonNullable<typeof l> => !!l);
     return legs.length ? legs.reduce((a, b) => (b.amount < a.amount ? b : a)) : null;
   });
+  readonly estimate = signal<RouteEstimate | null>(null);
+  readonly estimateLine = computed(() => {
+    const e = this.estimate();
+    const trip = this.draft.trip();
+    if (!e || !trip) {
+      return '';
+    }
+    const hours = Math.floor(e.durationMinutes / 60);
+    const minutes = e.durationMinutes % 60;
+    const duration = hours > 0 ? `${hours} h ${String(minutes).padStart(2, '0')}` : `${minutes} min`;
+    const arrival = formatTimeInZone(
+      new Date(Date.parse(trip.pickupAt) + e.durationMinutes * 60000).toISOString(),
+      this.lang.current(),
+      trip.timeZone
+    );
+    const start = formatTimeInZone(trip.pickupAt, this.lang.current(), trip.timeZone);
+    return `${start} → ${this.translate.instant('booking.arrival', { time: arrival })} · ${this.translate.instant('booking.estimate', { duration, km: e.distanceKm })}`;
+  });
   readonly passengers = computed(() => this.draft.trip()?.passengers ?? 1);
   readonly selectedQuote = computed(() => {
     const id = this.draft.vehicleTypeId();
@@ -136,6 +164,13 @@ export class VehicleStepComponent {
   );
 
   constructor() {
+    const trip = this.draft.trip();
+    if (trip) {
+      this.catalog
+        .routeEstimate(trip.airportId, trip.zoneId)
+        .pipe(takeUntilDestroyed())
+        .subscribe((e) => this.estimate.set(e));
+    }
     // Prices come from the server and are fetched again whenever the currency changes.
     combineLatest([toObservable(this.currency.current), this.catalog.vehicleTypes()])
       .pipe(
@@ -151,6 +186,13 @@ export class VehicleStepComponent {
         this.quotes.set(Object.fromEntries(entries));
         this.ensureSelection(vehicleTypes);
       });
+  }
+
+  choose(v: VehicleType): void {
+    if (this.selectable(v)) {
+      this.draft.vehicleTypeId.set(v.id);
+      this.draft.go(3);
+    }
   }
 
   name(v: VehicleType): string {

@@ -175,7 +175,7 @@ public class BookingService {
         saved.forEach(b -> workflow.recordCreated(b, actor));
         List<BookingDto> created = saved.stream().map(mapper::toDto).toList();
         events.publishEvent(new BookingsCreatedEvent(customer.getEmail(), customer.getFullName(),
-            LocaleContextHolder.getLocale(), created));
+            LocaleContextHolder.getLocale(), created, customer.isGuest()));
         return new BookingsCreatedDto(groupId, created);
     }
 

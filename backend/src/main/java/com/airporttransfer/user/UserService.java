@@ -29,6 +29,26 @@ public class UserService {
         return create(email, password, fullName, phone, Role.CUSTOMER);
     }
 
+    /**
+     * The account behind a booking made without signing in. An e-mail that belongs to a real (claimed) account is
+     * refused, so nobody can attach bookings to someone else's account; a guest account is reused.
+     */
+    @Transactional
+    public User findOrCreateGuest(String email, String fullName, String phone) {
+        String normalized = normalizeEmail(email);
+        User existing = users.findByEmailIgnoreCase(normalized).orElse(null);
+        if (existing == null) {
+            User guest = create(normalized, java.util.UUID.randomUUID().toString(),
+                fullName, phone, Role.CUSTOMER);
+            guest.markGuest();
+            return users.save(guest);
+        }
+        if (!existing.isGuest() || !existing.isEnabled()) {
+            throw ApiException.conflict("ACCOUNT_EXISTS", "An account already exists with this e-mail: sign in");
+        }
+        return existing;
+    }
+
     /** Used by the admin API and by the admin seeding. */
     @Transactional
     public User create(String email, String password, String fullName, String phone, Role role) {

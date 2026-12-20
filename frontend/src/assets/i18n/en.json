@@ -12,6 +12,7 @@
     "admin": "Administration"
   },
   "home": {
+    "quick": "Airports and pickup points",
     "cta": "Book a transfer",
     "points": {
       "fixed": "Fixed price in advance",
@@ -130,6 +131,8 @@
     "range": "Between {{min}} and {{max}}."
   },
   "errors": {
+    "ACCOUNT_EXISTS": "An account already exists with this e-mail: sign in to book.",
+    "CANCELLATION_TOO_LATE": "Free cancellation is over: contact us to cancel this booking.",
     "INVALID_CREDENTIALS": "Incorrect e-mail or password.",
     "EMAIL_ALREADY_USED": "An account already exists with this e-mail.",
     "VALIDATION_FAILED": "Some fields are invalid.",
@@ -186,6 +189,13 @@
     "COMPLETED": "Completed",
     "CANCELLED": "Cancelled"
   },
+  "trip": {
+    "back": "Back to home",
+    "title": "My trip",
+    "intro": "Find your booking with the link you received by e-mail.",
+    "missing": "Incomplete link: open the link from your confirmation e-mail.",
+    "cancelled": "Booking cancelled."
+  },
   "bookings": {
     "title": "My bookings",
     "empty": "You have no bookings yet.",
@@ -205,6 +215,46 @@
     "details": "Details and receipt"
   },
   "booking": {
+    "pick": "Select",
+    "estimate": "≈ {{duration}} · {{km}} km",
+    "arrival": "arrival around {{time}}",
+    "pax": {
+      "summary": "{{count}} passenger(s)",
+      "adult": "Adults",
+      "adultHint": "12 and over",
+      "child": "Children",
+      "childHint": "2 to 11 years",
+      "baby": "Babies",
+      "babyHint": "under 2",
+      "done": "Done"
+    },
+    "bags": {
+      "title": "Luggage",
+      "summary": "{{count}} bag(s)",
+      "cabin": "Hand bag",
+      "cabinHint": "max 40 × 30 × 20 cm",
+      "small": "Small suitcase",
+      "smallHint": "max 55 × 35 × 25 cm",
+      "medium": "Medium suitcase",
+      "mediumHint": "max 90 × 70 × 35 cm",
+      "large": "Large suitcase",
+      "largeHint": "max 120 × 90 × 40 cm",
+      "max": "Max: {{n}}",
+      "done": "Done",
+      "close": "Close"
+    },
+    "guest": {
+      "title": "Your details",
+      "note": "No account needed: you get a tracking link by e-mail.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "E-mail",
+      "phone": "Phone",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in",
+      "doneText": "An e-mail with your tracking link has been sent.",
+      "track": "Track my booking"
+    },
     "title": "Booking",
     "steps": {
       "trip": "Trip",

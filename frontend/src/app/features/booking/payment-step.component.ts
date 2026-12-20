@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { catchError, of, switchMap } from 'rxjs';
@@ -24,7 +25,7 @@ interface Details {
 @Component({
   selector: 'app-payment-step',
   standalone: true,
-  imports: [TranslateModule, StickyBarComponent, RouteSummaryComponent],
+  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteSummaryComponent],
   template: `
     <div class="space-y-6 pb-28">
       <app-route-summary />
@@ -42,6 +43,42 @@ interface Details {
           </label>
         </div>
       </fieldset>
+
+      @if (!auth.isLoggedIn()) {
+        <form [formGroup]="guestForm" novalidate class="space-y-4" (ngSubmit)="submit()">
+          <h2 class="text-lg font-extrabold">{{ 'booking.guest.title' | translate }}</h2>
+          <p class="text-sm text-muted">{{ 'booking.guest.note' | translate }}</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="field-label" for="g-first">{{ 'booking.guest.firstName' | translate }}</label>
+              <input id="g-first" class="field-input" autocomplete="given-name" formControlName="firstName"
+                     [attr.aria-invalid]="invalid('firstName')" />
+            </div>
+            <div>
+              <label class="field-label" for="g-last">{{ 'booking.guest.lastName' | translate }}</label>
+              <input id="g-last" class="field-input" autocomplete="family-name" formControlName="lastName"
+                     [attr.aria-invalid]="invalid('lastName')" />
+            </div>
+            <div>
+              <label class="field-label" for="g-email">{{ 'booking.guest.email' | translate }}</label>
+              <input id="g-email" type="email" class="field-input" dir="ltr" autocomplete="email" formControlName="email"
+                     [attr.aria-invalid]="invalid('email')" />
+            </div>
+            <div>
+              <label class="field-label" for="g-phone">{{ 'booking.guest.phone' | translate }}</label>
+              <input id="g-phone" type="tel" class="field-input" dir="ltr" autocomplete="tel" placeholder="+33 6 12 34 56 78"
+                     formControlName="phone" [attr.aria-invalid]="invalid('phone')" />
+            </div>
+          </div>
+          @if (guestForm.touched && guestForm.invalid) {
+            <p class="field-error" role="alert">{{ 'validation.required' | translate }}</p>
+          }
+          <p class="text-sm">
+            {{ 'booking.guest.haveAccount' | translate }}
+            <button type="button" class="font-semibold text-brand hover:underline" (click)="loginInstead()">{{ 'booking.guest.login' | translate }}</button>
+          </p>
+        </form>
+      }
 
       <p class="text-sm text-muted">{{ 'bookings.policy' | translate: { hours: freeCancellationHours } }}</p>
 
@@ -66,10 +103,18 @@ export class PaymentStepComponent {
   private readonly bookings = inject(BookingService);
   private readonly currency = inject(CurrencyService);
   private readonly lang = inject(LanguageService);
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly fb = inject(FormBuilder).nonNullable;
   readonly draft = inject(BookingDraftService);
   readonly freeCancellationHours = FREE_CANCELLATION_HOURS;
+
+  readonly guestForm = this.fb.group({
+    firstName: ['', [Validators.required, Validators.maxLength(60)]],
+    lastName: ['', [Validators.required, Validators.maxLength(60)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+    phone: ['', [Validators.required, Validators.pattern(/^[0-9+()\-. ]{6,20}$/)]]
+  });
 
   readonly quote = signal<BookingQuote | null>(null);
   readonly loading = signal(false);
@@ -91,6 +136,46 @@ export class PaymentStepComponent {
         takeUntilDestroyed()
       )
       .subscribe((q) => this.quote.set(q));
+  }
+
+  invalid(name: 'firstName' | 'lastName' | 'email' | 'phone'): boolean {
+    const c = this.guestForm.controls[name];
+    return c.touched && c.invalid;
+  }
+
+  loginInstead(): void {
+    const raw = this.draft.details();
+    if (raw) {
+      this.draft.persist(raw);
+    }
+    void this.router.navigate(['/login'], { queryParams: { returnUrl: '/book' } });
+  }
+
+  private submitAsGuest(booking: CreateBookingRequest): void {
+    this.guestForm.markAllAsTouched();
+    if (this.guestForm.invalid || this.loading()) {
+      return;
+    }
+    const v = this.guestForm.getRawValue();
+    this.loading.set(true);
+    this.error.set(null);
+    this.bookings
+      .createAsGuest({
+        fullName: `${v.firstName.trim()} ${v.lastName.trim()}`,
+        email: v.email.trim(),
+        phone: v.phone.trim(),
+        booking
+      })
+      .subscribe({
+        next: (result) => {
+          this.draft.guestTokens.set(Object.fromEntries(result.bookings.map((b) => [b.booking.reference, b.accessToken])));
+          this.draft.created.set({ groupId: result.groupId, bookings: result.bookings.map((b) => b.booking) });
+        },
+        error: (e: unknown) => {
+          this.error.set(errorKey(e));
+          this.loading.set(false);
+        }
+      });
   }
 
   money(q: BookingQuote): string {
@@ -123,8 +208,7 @@ export class PaymentStepComponent {
       ...(trip.returnPickupAt && v.returnFlightNumber.trim() ? { returnFlightNumber: v.returnFlightNumber.trim() } : {})
     };
     if (!this.auth.isLoggedIn()) {
-      this.draft.persist(raw);
-      void this.router.navigate(['/register'], { queryParams: { returnUrl: '/book' } });
+      this.submitAsGuest(request);
       return;
     }
     this.loading.set(true);

@@ -25,12 +25,17 @@ public class BookingMailListener {
     private final ObjectProvider<JavaMailSender> mailSender;
     private final MessageSource messages;
     private final String from;
+    private final GuestAccessTokens tokens;
+    private final String publicUrl;
 
     public BookingMailListener(ObjectProvider<JavaMailSender> mailSender, MessageSource messages,
-                               @Value("${app.mail.from}") String from) {
+                               @Value("${app.mail.from}") String from, GuestAccessTokens tokens,
+                               @Value("${app.public-url}") String publicUrl) {
         this.mailSender = mailSender;
         this.messages = messages;
         this.from = from;
+        this.tokens = tokens;
+        this.publicUrl = publicUrl;
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -59,7 +64,18 @@ public class BookingMailListener {
         for (BookingDto b : event.bookings()) {
             text.append(MailTexts.leg(messages, b, locale)).append("\n");
         }
+        if (event.guest()) {
+            text.append("\n");
+            for (BookingDto b : event.bookings()) {
+                text.append(messages.getMessage("mail.booking.manage",
+                    new Object[] {b.reference(), manageLink(b.reference())}, locale)).append("\n");
+            }
+        }
         text.append("\n").append(messages.getMessage("mail.booking.footer", null, locale));
         return text.toString();
+    }
+
+    private String manageLink(String reference) {
+        return publicUrl + "/trip?ref=" + reference + "&token=" + tokens.tokenFor(reference);
     }
 }

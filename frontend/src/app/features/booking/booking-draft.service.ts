@@ -36,6 +36,7 @@ export class BookingDraftService {
   /** Details validated on the summary step, used by the payment step. */
   readonly details = signal<Record<string, unknown> | null>(null);
   readonly created = signal<BookingsCreated | null>(null);
+  readonly guestTokens = signal<Record<string, string>>({});
   /** Details typed before the visitor was sent to create an account; applied once by the details step. */
   readonly pendingDetails = signal<Record<string, unknown> | null>(null);
 

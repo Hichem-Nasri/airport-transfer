@@ -9,6 +9,7 @@ import { CurrencyService } from '../../core/currency.service';
 import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
+import { LuggagePickerComponent } from '../../shared/luggage-picker.component';
 import { AddressInputComponent } from '../../shared/address-input.component';
 import { StickyBarComponent } from '../../shared/sticky-bar.component';
 import { BookingDraftService } from './booking-draft.service';
@@ -19,7 +20,7 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
 @Component({
   selector: 'app-details-step',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteSummaryComponent, AddressInputComponent],
+  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteSummaryComponent, AddressInputComponent, LuggagePickerComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="next()" novalidate class="space-y-6 pb-28">
       <app-route-summary />
@@ -52,9 +53,9 @@ const FLIGHT_PATTERN = /^$|^[A-Za-z0-9 ]{2,10}$/;
           }
         </div>
         <div>
-          <label class="field-label" for="luggageCount">{{ 'booking.fields.luggage' | translate }}</label>
-          <input id="luggageCount" type="number" inputmode="numeric" min="0" max="100" class="field-input"
-                 formControlName="luggageCount" [attr.aria-invalid]="form.controls.luggageCount.invalid" />
+          <span class="field-label">{{ 'booking.fields.luggage' | translate }}</span>
+          <app-luggage-picker [total]="form.controls.luggageCount.value"
+                              (totalChange)="form.controls.luggageCount.setValue($event)" />
           @if (form.controls.luggageCount.invalid) {
             <p class="field-error">{{ 'validation.range' | translate: { min: 0, max: 100 } }}</p>
           }

@@ -38,6 +38,10 @@ class BookingMailListenerTest {
     }
 
     private BookingsCreatedEvent event(Locale locale) {
+        return event(locale, false);
+    }
+
+    private BookingsCreatedEvent event(Locale locale, boolean guest) {
         BookingDto dto = new BookingDto(1L, "HMS-ABCD2345", null, TripDirection.AIRPORT_TO_ADDRESS,
             BookingStatus.PENDING, new AirportSummary(1L, "TUN", "Tunis-Carthage", "Tunis-Carthage Airport", "مطار تونس قرطاج", "TN", "Africa/Tunis"),
             new ZoneSummary(1L, "Z01", "Grand Tunis", "Greater Tunis", "تونس الكبرى"), "12 Rue de Marseille",
@@ -46,11 +50,12 @@ class BookingMailListenerTest {
             Instant.parse("2026-12-01T10:30:00Z"), 2, 1,
             new VehicleTypeSummary(1L, "SEDAN", "Berline", "Sedan", "سيارة", null, 3), null, new BigDecimal("50.000"),
             "TND", null, new BigDecimal("50.000"), true, PaymentMethod.CASH, PaymentStatus.UNPAID, true, true, null, Instant.now(), null, false, null);
-        return new BookingsCreatedEvent("client@example.tn", "Ali Ben Salah", locale, List.of(dto));
+        return new BookingsCreatedEvent("client@example.tn", "Ali Ben Salah", locale, List.of(dto), guest);
     }
 
     private BookingMailListener listener() {
-        return new BookingMailListener(provider, messages, "noreply@marhba.tn");
+        return new BookingMailListener(provider, messages, "noreply@marhba.tn", new GuestAccessTokens("test-secret"),
+            "https://shuttle.example");
     }
 
     @Test
@@ -91,5 +96,18 @@ class BookingMailListenerTest {
             .send(any(SimpleMailMessage.class));
 
         assertThatCode(() -> listener().onBookingsCreated(event(Locale.FRENCH))).doesNotThrowAnyException();
+    }
+
+    @Test
+    void guestMailCarriesTheLinkToManageTheBooking() {
+        // Étant donné une réservation faite sans compte
+        GuestAccessTokens tokens = new GuestAccessTokens("test-secret");
+
+        // Quand le mail est rédigé
+        String body = listener().body(event(Locale.FRENCH, true));
+
+        // Alors il contient le lien de suivi avec le jeton de cette réservation
+        assertThat(body).contains("https://shuttle.example/trip?ref=HMS-ABCD2345&token=" + tokens.tokenFor("HMS-ABCD2345"));
+        assertThat(listener().body(event(Locale.FRENCH, false))).doesNotContain("/trip?ref=");
     }
 }
