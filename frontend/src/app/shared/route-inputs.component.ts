@@ -90,6 +90,17 @@ export class RouteInputsComponent {
     );
     effect(
       () => {
+        const airports = this.airports();
+        const id = this.airportId();
+        if (!this.seeded || id === null || airports.length === 0) {
+          return;
+        }
+        untracked(() => this.applyAirport(airports, id));
+      },
+      { allowSignalWrites: true }
+    );
+    effect(
+      () => {
         const areas = this.areas();
         const airport = this.airports().find((a) => a.id === this.airportId());
         const inCountry = areas.filter((a) => !airport || a.country === airport.country);
@@ -122,6 +133,24 @@ export class RouteInputsComponent {
     this.from.set(this.to());
     this.to.set(a);
     this.publish();
+  }
+
+  private applyAirport(airports: Airport[], id: number): void {
+    const current = this.airportSide() === 'from' ? this.from().airportId : this.to().airportId;
+    const airport = airports.find((a) => a.id === id);
+    if (!airport || current === id) {
+      return;
+    }
+    const place: Place = { text: `${airport.iataCode} — ${airport.nameFr}`, airportId: id };
+    const side =
+      this.airportSide() ??
+      (this.direction() === 'ADDRESS_TO_AIRPORT' || (this.from().text.trim() !== '' && this.to().text.trim() === '') ? 'to' : 'from');
+    this.terminal.set('');
+    if (side === 'from') {
+      this.setFrom(place);
+    } else {
+      this.setTo(place);
+    }
   }
 
   private seed(airports: Airport[]): void {
