@@ -103,7 +103,7 @@ New environment variable: `PUBLIC_URL` (default `http://localhost:4200`). New mi
 ## Payment (step 9, cash)
 
 - Every booking has a payment status: UNPAID, PAID or REFUNDED. Cash is recorded by the driver (or by staff) once the trip has started; the amount is always the price snapshot of the booking.
-- Card payments (Stripe) are not available yet: the `PaymentGateway` interface and the payment ledger are in place, see CLAUDE.md for what to add when a Stripe account exists.
+- Card payments use Stripe Checkout once `STRIPE_SECRET_KEY` is set (step 23); without it only cash is offered.
 - Migration `V10__payments.sql`; no new environment variable.
 
 ## Quality and deployment (step 10)
@@ -189,3 +189,14 @@ Home hero illustration (`frontend/src/assets/hero-paris.svg`) and a terminal dro
 ## Step 22: Départ / Arrivée typed fields
 
 Home card and booking step 1 use two typed fields (pickup points and addresses suggested). Choosing a pickup point on one side sets the airport and the direction.
+
+## Step 23: card payment (Stripe)
+
+Card payment goes through Stripe Checkout (the customer types the card on Stripe's page). It stays off until you set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env` (see `.env.example`).
+
+1. Create a Stripe account and copy the secret key (`sk_test_...` first).
+2. In the Stripe dashboard, add a webhook endpoint `https://<DOMAIN>/api/public/stripe/webhook` for the event `checkout.session.completed` and copy its signing secret (`whsec_...`).
+3. Put both values in `.env`, then `docker compose -f docker-compose.prod.yml --env-file .env up -d --build`.
+4. Try with the test card `4242 4242 4242 4242` (any future date, any CVC). A booking is marked paid only when the webhook arrives; EUR and USD only.
+
+Locally, `stripe listen --forward-to localhost:8080/api/public/stripe/webhook` prints the signing secret to use.

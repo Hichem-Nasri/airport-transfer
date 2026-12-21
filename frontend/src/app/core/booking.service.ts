@@ -8,6 +8,10 @@ export const FREE_CANCELLATION_HOURS = 24;
 export type Direction = 'AIRPORT_TO_ADDRESS' | 'ADDRESS_TO_AIRPORT';
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 export type PaymentMethod = 'CASH' | 'CARD';
+
+export interface CheckoutSession {
+  url: string;
+}
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED';
 
 export interface Quote {
@@ -139,6 +143,18 @@ export class BookingService {
 
   cancelTrip(reference: string, token: string): Observable<Booking> {
     return this.http.post<Booking>(`/api/public/trips/${encodeURIComponent(reference)}/cancel`, {}, { params: { token } });
+  }
+
+  paymentMethods(): Observable<PaymentMethod[]> {
+    return this.http.get<PaymentMethod[]>('/api/public/payment-methods');
+  }
+
+  checkout(id: number): Observable<CheckoutSession> {
+    return this.http.post<CheckoutSession>(`/api/bookings/${id}/checkout`, {});
+  }
+
+  checkoutTrip(reference: string, token: string): Observable<CheckoutSession> {
+    return this.http.post<CheckoutSession>(`/api/public/trips/${encodeURIComponent(reference)}/checkout`, {}, { params: { token } });
   }
 
   mine(): Observable<Booking[]> {

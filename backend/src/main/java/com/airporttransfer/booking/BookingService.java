@@ -14,6 +14,7 @@ import com.airporttransfer.catalog.VehicleTypeRepository;
 import com.airporttransfer.catalog.Zone;
 import com.airporttransfer.catalog.ZoneRepository;
 import com.airporttransfer.common.ApiException;
+import com.airporttransfer.payment.PaymentService;
 import com.airporttransfer.pricing.PricingDtos.QuoteDto;
 import com.airporttransfer.user.Role;
 import com.airporttransfer.user.User;
@@ -22,7 +23,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -32,9 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 /** Booking rules. Controllers only translate HTTP; ownership is checked here (a customer sees only their own). */
 @Service
 public class BookingService {
-
-    /** Card payments arrive with step 5; until then a card booking could never be paid, so it is refused. */
-    static final Set<PaymentMethod> ENABLED_PAYMENT_METHODS = Set.of(PaymentMethod.CASH);
 
     private final BookingRepository bookings;
     private final AirportRepository airports;
@@ -48,12 +45,14 @@ public class BookingService {
     private final ApplicationEventPublisher events;
     private final BookingStatusService statuses;
     private final CancellationPolicy cancellation;
+    private final PaymentService payments;
 
     public BookingService(BookingRepository bookings, AirportRepository airports, ZoneRepository zones,
                           VehicleTypeRepository vehicleTypes, BookingPricingService pricing,
                           BookingWorkflowService workflow, ReferenceGenerator references, BookingMapper mapper,
                           UserService users, ApplicationEventPublisher events,
-                          BookingStatusService statuses, CancellationPolicy cancellation) {
+                          BookingStatusService statuses, CancellationPolicy cancellation,
+                          PaymentService payments) {
         this.bookings = bookings;
         this.airports = airports;
         this.zones = zones;
@@ -66,6 +65,7 @@ public class BookingService {
         this.events = events;
         this.statuses = statuses;
         this.cancellation = cancellation;
+        this.payments = payments;
     }
 
     @Transactional
@@ -81,7 +81,7 @@ public class BookingService {
         if (roundTrip && (request.returnFlightNumber() == null || request.returnFlightNumber().isBlank())) {
             throw ApiException.badRequest("RETURN_FLIGHT_REQUIRED", "The return flight number is required for a round trip");
         }
-        if (!ENABLED_PAYMENT_METHODS.contains(request.paymentMethod())) {
+        if (!payments.isAvailable(request.paymentMethod(), request.currency())) {
             throw ApiException.badRequest("PAYMENT_METHOD_NOT_AVAILABLE",
                 "This payment method is not available yet");
         }
@@ -130,7 +130,7 @@ public class BookingService {
      */
     @Transactional
     public BookingsCreatedDto createPack(Long customerId, CreatePackRequest request) {
-        if (!ENABLED_PAYMENT_METHODS.contains(request.paymentMethod())) {
+        if (!payments.isAvailable(request.paymentMethod(), request.currency())) {
             throw ApiException.badRequest("PAYMENT_METHOD_NOT_AVAILABLE", "This payment method is not available yet");
         }
         Instant previous = Instant.now();

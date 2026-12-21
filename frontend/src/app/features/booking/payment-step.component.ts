@@ -6,10 +6,11 @@ import { TranslateModule } from '@ngx-translate/core';
 import { catchError, of, switchMap } from 'rxjs';
 import { errorKey } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
-import { BookingQuote, BookingService, CreateBookingRequest, FREE_CANCELLATION_HOURS } from '../../core/booking.service';
+import { BookingQuote, BookingService, CreateBookingRequest, FREE_CANCELLATION_HOURS, PaymentMethod } from '../../core/booking.service';
 import { CurrencyService } from '../../core/currency.service';
 import { LanguageService } from '../../core/language.service';
 import { formatMoney } from '../../core/money';
+import { redirectToPayment } from '../../shared/pay-card.component';
 import { StickyBarComponent } from '../../shared/sticky-bar.component';
 import { BookingDraftService } from './booking-draft.service';
 import { RouteSummaryComponent } from './route-summary.component';
@@ -33,14 +34,26 @@ interface Details {
       <fieldset>
         <legend class="field-label">{{ 'booking.fields.paymentMethod' | translate }}</legend>
         <div class="mt-2 space-y-2">
-          <label class="flex min-h-11 items-center gap-3 rounded-xl border-2 border-brand bg-white px-4 font-semibold">
-            <input type="radio" class="h-5 w-5 accent-brand" checked name="payment" value="CASH" />
+          <label class="flex min-h-11 items-center gap-3 rounded-xl border bg-white px-4 font-semibold"
+                 [class.border-2]="method() === 'CASH'" [class.border-brand]="method() === 'CASH'" [class.border-brand-line]="method() !== 'CASH'">
+            <input type="radio" class="h-5 w-5 accent-brand" name="payment" value="CASH" [checked]="method() === 'CASH'" (change)="method.set('CASH')" />
             {{ 'booking.payment.CASH' | translate }}
           </label>
-          <label class="flex min-h-11 items-center gap-3 rounded-xl border border-brand-line bg-white px-4 text-muted opacity-60">
-            <input type="radio" class="h-5 w-5" disabled name="payment" value="CARD" />
-            {{ 'booking.payment.CARD' | translate }} — {{ 'booking.payment.soon' | translate }}
-          </label>
+          @if (cardAvailable()) {
+            <label class="flex min-h-11 items-center gap-3 rounded-xl border bg-white px-4 font-semibold"
+                   [class.border-2]="method() === 'CARD'" [class.border-brand]="method() === 'CARD'" [class.border-brand-line]="method() !== 'CARD'">
+              <input type="radio" class="h-5 w-5 accent-brand" name="payment" value="CARD" [checked]="method() === 'CARD'" (change)="method.set('CARD')" />
+              {{ 'booking.payment.CARD' | translate }}
+            </label>
+            @if (method() === 'CARD') {
+              <p class="text-sm text-muted">{{ 'booking.payment.cardNote' | translate }}</p>
+            }
+          } @else {
+            <label class="flex min-h-11 items-center gap-3 rounded-xl border border-brand-line bg-white px-4 text-muted opacity-60">
+              <input type="radio" class="h-5 w-5" disabled name="payment" value="CARD" />
+              {{ 'booking.payment.CARD' | translate }} — {{ 'booking.payment.soon' | translate }}
+            </label>
+          }
         </div>
       </fieldset>
 
@@ -91,7 +104,7 @@ interface Details {
       </button>
 
       <app-sticky-bar
-        [label]="'booking.confirm' | translate"
+        [label]="(method() === 'CARD' ? 'payment.card.pay' : 'booking.confirm') | translate"
         [totalLabel]="quote() ? ('booking.total' | translate) : ''"
         [total]="quote() ? money(quote()!) : ''"
         [disabled]="loading()"
@@ -116,11 +129,15 @@ export class PaymentStepComponent {
     phone: ['', [Validators.required, Validators.pattern(/^[0-9+()\-. ]{6,20}$/)]]
   });
 
+  readonly method = signal<PaymentMethod>('CASH');
+  readonly cardAvailable = signal(false);
   readonly quote = signal<BookingQuote | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
   constructor() {
+    this.bookings.paymentMethods().pipe(catchError(() => of([] as PaymentMethod[])), takeUntilDestroyed())
+      .subscribe((methods) => this.cardAvailable.set(methods.includes('CARD')));
     toObservable(this.currency.current)
       .pipe(
         switchMap((currency) => {
@@ -170,6 +187,13 @@ export class PaymentStepComponent {
         next: (result) => {
           this.draft.guestTokens.set(Object.fromEntries(result.bookings.map((b) => [b.booking.reference, b.accessToken])));
           this.draft.created.set({ groupId: result.groupId, bookings: result.bookings.map((b) => b.booking) });
+          const first = result.bookings[0];
+          if (first && booking.paymentMethod === 'CARD') {
+            this.bookings.checkoutTrip(first.booking.reference, first.accessToken).subscribe({
+              next: (session) => redirectToPayment(session.url),
+              error: () => this.loading.set(false)
+            });
+          }
         },
         error: (e: unknown) => {
           this.error.set(errorKey(e));
@@ -201,7 +225,7 @@ export class PaymentStepComponent {
       vehicleTypeId,
       terminal: trip.terminal || undefined,
       currency: this.currency.current(),
-      paymentMethod: 'CASH',
+      paymentMethod: this.method(),
       flightNumber: v.flightNumber.trim(),
       ...(v.notes.trim() ? { notes: v.notes.trim() } : {}),
       ...(trip.returnPickupAt ? { returnPickupAt: trip.returnPickupAt } : {}),
@@ -214,7 +238,15 @@ export class PaymentStepComponent {
     this.loading.set(true);
     this.error.set(null);
     this.bookings.create(request).subscribe({
-      next: (created) => this.draft.created.set(created),
+      next: (created) => {
+        this.draft.created.set(created);
+        if (request.paymentMethod === 'CARD' && created.bookings[0]) {
+          this.bookings.checkout(created.bookings[0].id).subscribe({
+            next: (session) => redirectToPayment(session.url),
+            error: () => this.loading.set(false)
+          });
+        }
+      },
       error: (e: unknown) => {
         this.error.set(errorKey(e));
         this.loading.set(false);

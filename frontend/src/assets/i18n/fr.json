@@ -179,7 +179,11 @@
     "TOO_MANY_REQUESTS": "Trop de tentatives. Réessayez plus tard.",
     "CONFLICT": "Cette opération entre en conflit avec des données existantes (doublon ou élément encore utilisé).",
     "INVALID_TIME_ZONE": "Le fuseau horaire est inconnu.",
-    "RETURN_FLIGHT_REQUIRED": "Le numéro de vol du retour est obligatoire."
+    "RETURN_FLIGHT_REQUIRED": "Le numéro de vol du retour est obligatoire.",
+    "PAYMENT_PROVIDER_ERROR": "Le service de paiement est momentanément indisponible. Réessayez dans un instant.",
+    "BOOKING_NOT_PAYABLE": "Une réservation annulée ne peut pas être payée.",
+    "PAYMENT_NOT_BY_CARD": "Cette réservation ne se paie pas par carte.",
+    "PAYMENT_AMOUNT_MISMATCH": "Le montant payé ne correspond pas au prix de la réservation."
   },
   "status": {
     "PENDING": "En attente",
@@ -320,7 +324,8 @@
     "payment": {
       "CASH": "Espèces au chauffeur",
       "CARD": "Carte bancaire",
-      "soon": "bientôt disponible"
+      "soon": "bientôt disponible",
+      "cardNote": "Paiement sécurisé par Stripe : vous saisissez votre carte sur la page de Stripe, jamais sur ce site."
     },
     "summary": {
       "from": "Départ",
@@ -525,6 +530,11 @@
       "UNPAID": "À régler",
       "PAID": "Payé",
       "REFUNDED": "Remboursé"
+    },
+    "card": {
+      "note": "Vous serez redirigé vers la page de paiement sécurisée de Stripe.",
+      "pay": "Payer par carte",
+      "confirming": "Paiement en cours de confirmation par la banque : cela prend quelques secondes."
     }
   },
   "a11y": {

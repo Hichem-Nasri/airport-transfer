@@ -4,6 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../../core/language.service';
 import { formatMoney } from '../../core/money';
 import { formatInZone } from '../../core/zoned-time';
+import { PayCardComponent } from '../../shared/pay-card.component';
 import { StepIndicatorComponent } from '../../shared/step-indicator.component';
 import { BookingDraftService } from './booking-draft.service';
 import { DetailsStepComponent } from './details-step.component';
@@ -15,7 +16,7 @@ import { VehicleStepComponent } from './vehicle-step.component';
 @Component({
   selector: 'app-booking-flow',
   standalone: true,
-  imports: [RouterLink, TranslateModule, StepIndicatorComponent, TripStepComponent, VehicleStepComponent, DetailsStepComponent, PaymentStepComponent],
+  imports: [PayCardComponent, RouterLink, TranslateModule, StepIndicatorComponent, TripStepComponent, VehicleStepComponent, DetailsStepComponent, PaymentStepComponent],
   providers: [BookingDraftService],
   template: `
     <section class="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
@@ -32,6 +33,7 @@ import { VehicleStepComponent } from './vehicle-step.component';
                 <p class="text-sm text-muted">{{ 'booking.direction.' + b.direction | translate }}</p>
                 <p class="text-xl font-extrabold tracking-wide" dir="ltr">{{ b.reference }}</p>
                 <p class="text-sm">{{ when(b.pickupAt, b.airport.timeZone) }} · {{ money(b.amount, b.currency) }}</p>
+                <app-pay-card [booking]="b" [token]="draft.guestTokens()[b.reference] ?? null" />
                 @if (draft.guestTokens()[b.reference]; as token) {
                   <a class="mt-2 inline-block font-semibold text-brand hover:underline" routerLink="/trip"
                      [queryParams]="{ ref: b.reference, token: token }">{{ 'booking.guest.track' | translate }}</a>

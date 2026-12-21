@@ -65,9 +65,11 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
                   <a class="btn-secondary mt-1" dir="ltr" [href]="'tel:' + c.phone">📞 {{ c.phone }}</a>
                 }
               }
-              <p class="mt-3 text-lg font-extrabold">
-                {{ 'driver.collect' | translate }} {{ money(t) }}
-              </p>
+              @if (t.booking.paymentMethod === 'CASH' && t.booking.paymentStatus !== 'PAID') {
+                <p class="mt-3 text-lg font-extrabold">
+                  {{ 'driver.collect' | translate }} {{ money(t) }}
+                </p>
+              }
               <p class="text-sm text-muted">
                 {{ 'booking.payment.' + t.booking.paymentMethod | translate }} ·
                 <span class="font-semibold" [class.text-brand-dark]="t.booking.paymentStatus === 'UNPAID'">{{ 'payment.status.' + t.booking.paymentStatus | translate }}</span>

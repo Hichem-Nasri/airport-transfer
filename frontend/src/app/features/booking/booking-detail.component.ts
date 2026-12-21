@@ -11,13 +11,14 @@ import { formatMoney } from '../../core/money';
 import { todayInTunis } from '../../core/tunis-time';
 import { TUNIS_ZONE, formatInZone, isoToLocalParts, localToIso } from '../../core/zoned-time';
 import { FlightLinkComponent } from '../../shared/flight-link.component';
+import { PayCardComponent } from '../../shared/pay-card.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 
 /** One booking: details, edit while PENDING or CONFIRMED, cancel, and a printable receipt. */
 @Component({
   selector: 'app-booking-detail',
   standalone: true,
-  imports: [FlightLinkComponent, ReactiveFormsModule, RouterLink, TranslateModule, StatusBadgeComponent],
+  imports: [FlightLinkComponent, PayCardComponent, ReactiveFormsModule, RouterLink, TranslateModule, StatusBadgeComponent],
   template: `
     <section class="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
       <a routerLink="/bookings" class="text-sm font-semibold text-brand hover:underline print:hidden">‹ {{ 'bookings.title' | translate }}</a>
@@ -84,6 +85,8 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
             }
           </div>
         </article>
+
+        <app-pay-card [booking]="b" [returned]="returnedFromPayment" (refresh)="reload()" />
 
         @if (b.driver; as d) {
           <section class="mt-4 rounded-2xl border border-brand-line bg-white p-5 print:hidden" aria-labelledby="driver-title">
@@ -192,7 +195,9 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
 export class BookingDetailComponent {
   private readonly service = inject(BookingService);
   private readonly lang = inject(LanguageService);
-  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  private readonly route = inject(ActivatedRoute);
+  private readonly id = Number(this.route.snapshot.paramMap.get('id'));
+  readonly returnedFromPayment = this.route.snapshot.queryParamMap.get('paid') === '1';
 
   readonly today = todayInTunis();
   /** Time zone of the booking's airport: the edit form is typed in it. */
@@ -234,6 +239,10 @@ export class BookingDetailComponent {
         this.loading.set(false);
       }
     });
+  }
+
+  reload(): void {
+    this.service.get(this.id).subscribe({ next: (b) => this.booking.set(b) });
   }
 
   startEdit(b: Booking): void {

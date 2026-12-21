@@ -9,12 +9,13 @@ import { formatMoney } from '../../core/money';
 import { telUrl, whatsappUrl } from '../../core/whatsapp';
 import { formatInZone } from '../../core/zoned-time';
 import { FlightLinkComponent } from '../../shared/flight-link.component';
+import { PayCardComponent } from '../../shared/pay-card.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
 
 @Component({
   selector: 'app-guest-trip',
   standalone: true,
-  imports: [RouterLink, TranslateModule, StatusBadgeComponent, FlightLinkComponent],
+  imports: [RouterLink, TranslateModule, StatusBadgeComponent, FlightLinkComponent, PayCardComponent],
   template: `
     <section class="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
       <h1 class="text-2xl font-extrabold">{{ 'trip.title' | translate }}</h1>
@@ -67,6 +68,8 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
           </section>
         }
 
+        <app-pay-card [booking]="b" [token]="token" [returned]="returnedFromPayment" (refresh)="reload()" />
+
         @if (b.cancellableByCustomer) {
           <p class="mt-4 text-sm text-muted">{{ 'bookings.freeUntil' | translate: { date: until(b) } }}</p>
           @if (!confirming()) {
@@ -95,7 +98,8 @@ export class GuestTripComponent {
   private readonly lang = inject(LanguageService);
 
   private readonly reference = this.route.snapshot.queryParamMap.get('ref') ?? '';
-  private readonly token = this.route.snapshot.queryParamMap.get('token') ?? '';
+  readonly token = this.route.snapshot.queryParamMap.get('token') ?? '';
+  readonly returnedFromPayment = this.route.snapshot.queryParamMap.get('paid') === '1';
 
   readonly missing = signal(!this.reference || !this.token);
   readonly booking = signal<Booking | null>(null);
@@ -110,6 +114,10 @@ export class GuestTripComponent {
         error: (e: unknown) => this.error.set(errorKey(e))
       });
     }
+  }
+
+  reload(): void {
+    this.service.trip(this.reference, this.token).subscribe({ next: (b) => this.booking.set(b) });
   }
 
   cancel(b: Booking): void {

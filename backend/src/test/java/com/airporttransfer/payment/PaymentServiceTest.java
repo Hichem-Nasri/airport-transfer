@@ -102,4 +102,75 @@ class PaymentServiceTest {
         assertThat(service.isAvailable(PaymentMethod.CASH)).isTrue();
         assertThat(service.isAvailable(PaymentMethod.CARD)).isFalse();
     }
+
+    private PaymentService withCard() {
+        return new PaymentService(payments, List.of(new CashGateway(),
+            new StripeGateway(org.springframework.web.client.RestClient.builder(), "sk_test")));
+    }
+
+    @Test
+    void aCardPaymentIsRecordedOnlyForTheExactAmountAndCurrency() {
+        // Étant donné une réservation par carte de 14,71 EUR non payée
+        Booking b = booking(BookingStatus.PENDING, PaymentMethod.CARD, PaymentStatus.UNPAID);
+        when(payments.saveAndFlush(any(Payment.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Quand Stripe confirme 1471 centimes en EUR
+        var recorded = withCard().recordCardPayment(b, "pi_1", 1471, "eur");
+
+        // Alors le paiement est enregistré avec la référence Stripe et la réservation est payée
+        assertThat(recorded).isPresent();
+        assertThat(recorded.get().getProvider()).isEqualTo("STRIPE");
+        assertThat(recorded.get().getExternalRef()).isEqualTo("pi_1");
+        verify(b).markPaid(any());
+    }
+
+    @Test
+    void aCardPaymentWithAnotherAmountOrCurrencyIsRefused() {
+        Booking b = booking(BookingStatus.PENDING, PaymentMethod.CARD, PaymentStatus.UNPAID);
+        PaymentService card = withCard();
+
+        assertThatThrownBy(() -> card.recordCardPayment(b, "pi_1", 1470, "eur")).extracting(PaymentServiceTest::code)
+            .isEqualTo("PAYMENT_AMOUNT_MISMATCH");
+        assertThatThrownBy(() -> card.recordCardPayment(b, "pi_1", 1471, "usd")).extracting(PaymentServiceTest::code)
+            .isEqualTo("PAYMENT_AMOUNT_MISMATCH");
+        verify(b, never()).markPaid(any());
+    }
+
+    @Test
+    void aRepeatedWebhookForAnAlreadyPaidBookingIsIgnored() {
+        // Étant donné une réservation déjà payée
+        Booking b = booking(BookingStatus.CONFIRMED, PaymentMethod.CARD, PaymentStatus.PAID);
+
+        // Quand Stripe renvoie le même événement
+        var recorded = withCard().recordCardPayment(b, "pi_1", 1471, "eur");
+
+        // Alors rien n'est enregistré une seconde fois
+        assertThat(recorded).isEmpty();
+        verify(payments, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void aCashBookingCannotReceiveACardPaymentNorOpenACheckout() {
+        Booking b = booking(BookingStatus.PENDING, PaymentMethod.CASH, PaymentStatus.UNPAID);
+        PaymentService card = withCard();
+
+        assertThatThrownBy(() -> card.recordCardPayment(b, "pi_1", 1471, "eur")).extracting(PaymentServiceTest::code)
+            .isEqualTo("PAYMENT_NOT_BY_CARD");
+        assertThatThrownBy(() -> card.startCheckout(b, null, "u", "u")).extracting(PaymentServiceTest::code)
+            .isEqualTo("PAYMENT_NOT_BY_CARD");
+    }
+
+    @Test
+    void aCancelledBookingCannotOpenACheckoutAndCardNeedsAnOnlineGateway() {
+        Booking cancelled = booking(BookingStatus.CANCELLED, PaymentMethod.CARD, PaymentStatus.UNPAID);
+        Booking pending = booking(BookingStatus.PENDING, PaymentMethod.CARD, PaymentStatus.UNPAID);
+
+        assertThatThrownBy(() -> withCard().startCheckout(cancelled, null, "u", "u")).extracting(PaymentServiceTest::code)
+            .isEqualTo("BOOKING_NOT_PAYABLE");
+        assertThatThrownBy(() -> service.startCheckout(pending, null, "u", "u")).extracting(PaymentServiceTest::code)
+            .isEqualTo("PAYMENT_METHOD_NOT_AVAILABLE");
+        assertThat(withCard().isAvailable(PaymentMethod.CARD, "EUR")).isTrue();
+        assertThat(withCard().isAvailable(PaymentMethod.CARD, "TND")).isFalse();
+        assertThat(withCard().availableMethods()).containsExactly(PaymentMethod.CASH, PaymentMethod.CARD);
+    }
 }

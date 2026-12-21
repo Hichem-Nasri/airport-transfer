@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,57 @@ public class PaymentService {
     /** Payment methods that have a gateway; used to refuse a method nobody can collect. */
     public boolean isAvailable(PaymentMethod method) {
         return gateways.containsKey(method);
+    }
+
+    /** Whether the method can be used to charge in this currency (a card gateway may not sell every currency). */
+    public boolean isAvailable(PaymentMethod method, String currency) {
+        PaymentGateway gateway = gateways.get(method);
+        return gateway != null && gateway.supports(currency);
+    }
+
+    /** The methods that can be chosen now, in a stable order. */
+    public List<PaymentMethod> availableMethods() {
+        return gateways.keySet().stream().sorted().toList();
+    }
+
+    /** Opens the provider's hosted payment page for an unpaid card booking. */
+    public OnlineGateway.Checkout startCheckout(Booking booking, String email, String successUrl, String cancelUrl) {
+        if (booking.getPaymentMethod() != PaymentMethod.CARD) {
+            throw ApiException.conflict("PAYMENT_NOT_BY_CARD", "This booking is not paid by card");
+        }
+        if (booking.getPaymentStatus() != PaymentStatus.UNPAID) {
+            throw ApiException.conflict("ALREADY_PAID", "This booking is already paid");
+        }
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw ApiException.conflict("BOOKING_NOT_PAYABLE", "A cancelled booking cannot be paid");
+        }
+        if (!(gateways.get(PaymentMethod.CARD) instanceof OnlineGateway online)) {
+            throw ApiException.badRequest("PAYMENT_METHOD_NOT_AVAILABLE", "This payment method is not available yet");
+        }
+        return online.createCheckout(booking, email, successUrl, cancelUrl);
+    }
+
+    /**
+     * Records a card payment confirmed by the provider's webhook. The amount and currency must equal the booking's
+     * price snapshot. A repeated event for an already paid booking is ignored (empty result).
+     */
+    @Transactional
+    public Optional<Payment> recordCardPayment(Booking booking, String providerRef, long amountMinor, String currency) {
+        if (booking.getPaymentMethod() != PaymentMethod.CARD) {
+            throw ApiException.conflict("PAYMENT_NOT_BY_CARD", "This booking is not paid by card");
+        }
+        if (booking.getPaymentStatus() != PaymentStatus.UNPAID) {
+            return Optional.empty();
+        }
+        long expected = booking.getAmount().movePointRight(2).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact();
+        if (expected != amountMinor || !booking.getCurrency().equalsIgnoreCase(currency)) {
+            throw ApiException.conflict("PAYMENT_AMOUNT_MISMATCH", "The amount paid differs from the booking price");
+        }
+        PaymentGateway gateway = gateways.get(PaymentMethod.CARD);
+        Payment payment = payments.saveAndFlush(new Payment(booking.getId(), gateway.provider(), booking.getAmount(),
+            booking.getCurrency(), providerRef, null));
+        booking.markPaid(Instant.now());
+        return Optional.of(payment);
     }
 
     /** Records the cash handed to the driver: the exact snapshot amount, once. */

@@ -53,6 +53,11 @@ app:
   seed-admin:
     email: ${SEED_ADMIN_EMAIL:}
     password: ${SEED_ADMIN_PASSWORD:}
+  stripe:
+    # Card payments through Stripe Checkout. Leave the secret key empty to keep card payment switched off.
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    api-base: ${STRIPE_API_BASE:https://api.stripe.com}
   sms:
     # Reminders 24 h and 1 h before pickup. Off by default; without a real SmsGateway bean they are only logged.
     enabled: ${SMS_ENABLED:false}
