@@ -10,8 +10,7 @@ import { localName } from '../../core/localized';
 import { todayInTunis } from '../../core/tunis-time';
 import { TUNIS_ZONE, localToIso } from '../../core/zoned-time';
 import { PassengersPickerComponent } from '../../shared/passengers-picker.component';
-import { RouteFieldsComponent } from '../../shared/route-fields.component';
-import { DirectionSwapComponent } from '../../shared/direction-swap.component';
+import { RouteInputsComponent } from '../../shared/route-inputs.component';
 import { StickyBarComponent } from '../../shared/sticky-bar.component';
 import { BookingDraftService } from './booking-draft.service';
 import { TripPrefill, parsePrefill } from './prefill';
@@ -52,19 +51,18 @@ function tripTimes(zoneOf: (airportId: number | null) => string) {
 @Component({
   selector: 'app-trip-step',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteFieldsComponent, DirectionSwapComponent, PassengersPickerComponent],
+  imports: [ReactiveFormsModule, TranslateModule, StickyBarComponent, RouteInputsComponent, PassengersPickerComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="next()" novalidate class="space-y-6 pb-28">
-      <app-direction-swap [direction]="form.controls.direction.value" (directionChange)="form.controls.direction.setValue($event)" />
-
-      <app-route-fields idPrefix="trip" [airports]="airports()" [areas]="areas()"
+      <app-route-inputs idPrefix="trip" [airports]="airports()" [areas]="areas()"
                         [invalidAirport]="form.controls.airportId.touched && form.controls.airportId.invalid"
-                        [invalidArea]="form.controls.areaId.touched && form.controls.areaId.invalid"
                         [airportId]="form.controls.airportId.value" (airportIdChange)="form.controls.airportId.setValue($event); form.controls.airportId.markAsTouched()"
                         [terminal]="form.controls.terminal.value" (terminalChange)="form.controls.terminal.setValue($event)"
-                        [areaId]="form.controls.areaId.value" (areaIdChange)="form.controls.areaId.setValue($event); form.controls.areaId.markAsTouched()" />
+                        [areaId]="form.controls.areaId.value" (areaIdChange)="form.controls.areaId.setValue($event)"
+                        [direction]="form.controls.direction.value" (directionChange)="form.controls.direction.setValue($event)"
+                        [address]="form.controls.address.value" (addressChange)="form.controls.address.setValue($event)" />
       @if ((form.controls.airportId.touched && form.controls.airportId.invalid) || (form.controls.areaId.touched && form.controls.areaId.invalid)) {
-        <p class="field-error">{{ 'validation.required' | translate }}</p>
+        <p class="field-error">{{ 'booking.place.needAirport' | translate }}</p>
       }
 
       <div class="grid grid-cols-2 gap-3">
@@ -144,6 +142,7 @@ export class TripStepComponent {
       direction: [this.saved?.direction ?? this.prefill.direction ?? ('AIRPORT_TO_ADDRESS' as Direction)],
       roundTrip: [false],
       terminal: [this.saved?.terminal ?? this.prefill.terminal ?? ''],
+      address: [this.saved?.address ?? this.prefill.address ?? ''],
       airportId: [this.saved?.airportId ?? this.prefill.airportId ?? (null as number | null), Validators.required],
       areaId: [this.saved?.areaId ?? this.prefill.areaId ?? (null as number | null), Validators.required],
       date: [this.saved?.date ?? this.prefill.date ?? '', Validators.required],
@@ -222,7 +221,7 @@ export class TripStepComponent {
       timeZone,
       pickupAt: localToIso(v.date, v.time, timeZone),
       returnPickupAt: v.roundTrip ? localToIso(v.returnDate, v.returnTime, timeZone) : null,
-      address: this.saved?.address ?? this.prefill.address,
+      address: v.address.trim() || undefined,
       luggageCount: this.saved?.luggageCount ?? this.prefill.luggage
     });
     this.draft.go(2);

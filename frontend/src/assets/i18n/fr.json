@@ -215,6 +215,10 @@
     "details": "Détails et reçu"
   },
   "booking": {
+    "place": {
+      "placeholder": "Aéroport, gare, hôtel, adresse…",
+      "needAirport": "Choisissez un aéroport ou un lieu de prise en charge dans l’un des deux champs."
+    },
     "pick": "Choisir",
     "estimate": "≈ {{duration}} · {{km}} km",
     "arrival": "arrivée vers {{time}}",
@@ -272,7 +276,7 @@
       "airport": "Aéroport",
       "destination": "Gouvernorat de destination ou de départ",
       "date": "Date",
-      "time": "Heure (Tunis)",
+      "time": "Heure",
       "returnDate": "Date du retour",
       "returnTime": "Heure du retour",
       "passengers": "Passagers",
@@ -385,7 +389,7 @@
     "next": "Suivant",
     "backToList": "Retour à la liste",
     "trip": "Trajet",
-    "pickup": "Prise en charge (heure de Tunis)",
+    "pickup": "Prise en charge",
     "price": "Prix",
     "actions": "Actions",
     "noActions": "Cette réservation est terminée : aucune action possible.",
@@ -508,7 +512,7 @@
   },
   "receipt": {
     "title": "Reçu de réservation",
-    "issued": "Édité le {{date}} (heure de Tunis)",
+    "issued": "Édité le {{date}} (heure de Paris)",
     "total": "Montant",
     "baseTnd": "Prix de base : {{amount}}",
     "cashNote": "À régler en espèces au chauffeur.",

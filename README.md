@@ -185,3 +185,7 @@ The trip-type toggle is replaced by a direction line with a swap button. The API
 ## Step 21: hero image and terminal in the recap
 
 Home hero illustration (`frontend/src/assets/hero-paris.svg`) and a terminal drop-down in the trip recap on the summary step.
+
+## Step 22: Départ / Arrivée typed fields
+
+Home card and booking step 1 use two typed fields (pickup points and addresses suggested). Choosing a pickup point on one side sets the airport and the direction.

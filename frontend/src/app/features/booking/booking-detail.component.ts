@@ -8,7 +8,7 @@ import { telUrl, whatsappUrl } from '../../core/whatsapp';
 import { LanguageService } from '../../core/language.service';
 import { localName } from '../../core/localized';
 import { formatMoney } from '../../core/money';
-import { formatTunis, todayInTunis } from '../../core/tunis-time';
+import { todayInTunis } from '../../core/tunis-time';
 import { TUNIS_ZONE, formatInZone, isoToLocalParts, localToIso } from '../../core/zoned-time';
 import { FlightLinkComponent } from '../../shared/flight-link.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
@@ -329,7 +329,7 @@ export class BookingDetailComponent {
   }
 
   issued(): string {
-    return formatTunis(new Date().toISOString(), this.lang.current());
+    return formatInZone(new Date().toISOString(), this.lang.current(), 'Europe/Paris');
   }
 
   money(b: Booking): string {

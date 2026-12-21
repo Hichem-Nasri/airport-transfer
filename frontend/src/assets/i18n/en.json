@@ -215,6 +215,10 @@
     "details": "Details and receipt"
   },
   "booking": {
+    "place": {
+      "placeholder": "Airport, station, hotel, address…",
+      "needAirport": "Pick an airport or pickup point in one of the two fields."
+    },
     "pick": "Select",
     "estimate": "≈ {{duration}} · {{km}} km",
     "arrival": "arrival around {{time}}",
@@ -272,7 +276,7 @@
       "airport": "Airport",
       "destination": "Destination or pickup governorate",
       "date": "Date",
-      "time": "Time (Tunis)",
+      "time": "Time",
       "returnDate": "Return date",
       "returnTime": "Return time",
       "passengers": "Passengers",
@@ -385,7 +389,7 @@
     "next": "Next",
     "backToList": "Back to the list",
     "trip": "Trip",
-    "pickup": "Pickup (Tunis time)",
+    "pickup": "Pickup",
     "price": "Price",
     "actions": "Actions",
     "noActions": "This booking is finished: no action possible.",
@@ -508,7 +512,7 @@
   },
   "receipt": {
     "title": "Booking receipt",
-    "issued": "Issued {{date}} (Tunis time)",
+    "issued": "Issued {{date}} (Paris time)",
     "total": "Amount",
     "baseTnd": "Base price: {{amount}}",
     "cashNote": "To be paid in cash to the driver.",
